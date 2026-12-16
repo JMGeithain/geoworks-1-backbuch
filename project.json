@@ -1,0 +1,1 @@
+{"backend":"ensemble12","cpu":"8086","icon":{"art":"icon.txt"},"kind":"application","long_name":"Backbuch","name":"backbuch","native_runtime_tested":false,"schema":1,"sources":[{"language":"nasm","path":"backbuch.nasm"}],"token":"G1BB","view":{"height":460,"max_height":1536,"max_width":2048,"width":640}}

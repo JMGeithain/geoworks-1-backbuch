@@ -1,0 +1,5 @@
+testdrive/
+out/
+__pycache__/
+*.pyc
+!fertig/backbuch.geo

@@ -1,0 +1,56 @@
+BACKBUCH 1.1 FUER GEOWORKS 1
+============================
+
+INSTALLATION
+------------
+1. Die Datei backbuch.geo (56.768 Byte) in den Ordner GEOWORKS\WORLD
+   kopieren. Unter DOS heisst sie BACKBUCH.GEO.
+2. Im GeoManager den Ordner WORLD oeffnen und das Backbuch-Icon
+   (aufgeschlagenes Buch mit Torte) doppelt anklicken.
+3. Fertig. Den Ordner GEOWORKS\DOCUMENT\BACKBUCH und die Datendateien
+   legt die App beim ersten Speichern selbst an.
+
+WAS DIE APP KANN
+----------------
+- 42 eingebaute Rezepte: Kuchen, Torten, Plaetzchen, Kekse,
+  Pfefferkuchen (Lebkuchen), Muffins & Blechkuchen, Brot & Broetchen,
+  je 6 Stueck, mit Zutaten und nummerierter Anleitung bis zum
+  Abkuehlen und Fertigstellen.
+- Suche nach Titel, Zutat und Kategorie (auch "Kaese" findet "Kaese"
+  mit Umlaut). Alle Texte in der Systemschrift Berkeley.
+- Einkaufsliste: Zutaten eines Rezepts einzeln waehlen, Menge halb,
+  einfach oder doppelt, gleiche Zutaten werden zusammengezaehlt.
+  Eigene Eintraege eintippen, abhaken, loeschen, aufraeumen.
+  Die Liste bleibt nach dem Neustart erhalten (EINKAUF.DAT).
+- Drucken ueber Druckdatei: "Druckdatei" schreibt EINKAUF.TXT nach
+  GEOWORKS\DOCUMENT\BACKBUCH. Diese Datei im GeoManager doppelt
+  anklicken (Notizblock) oder in GeoWrite oeffnen und dort ueber
+  Datei/Drucken ausdrucken. Einen direkten Druckknopf gibt es nicht,
+  weil GeoWorks 1 dafuer keine dokumentierte Schnittstelle hergibt;
+  so druckt der eingestellte Drucker mit Treiber.
+- Eigene Rezepte: Mit "Neu" anlegen (Kategorie, Titel,
+  Portionen/Zeit, Form/Temperatur/Backzeit, Zutaten zeilenweise,
+  Anleitung schrittweise, Tab geht weiter). Sie wachsen in der Datei
+  GEOWORKS\DOCUMENT\BACKBUCH\BACKBUCH.DAT mit, bleiben nach dem
+  Neustart erhalten und lassen sich aendern und loeschen.
+  Hoechstens 40 eigene Rezepte, zusammen etwa 16 KB.
+
+DATEIEN
+-------
+BACKBUCH.GEO   in GEOWORKS\WORLD             die App
+BACKBUCH.DAT   in GEOWORKS\DOCUMENT\BACKBUCH eigene Rezepte (waechst)
+EINKAUF.DAT    in GEOWORKS\DOCUMENT\BACKBUCH Einkaufsliste
+EINKAUF.TXT    in GEOWORKS\DOCUMENT\BACKBUCH Druckdatei
+
+STAND
+-----
+In Basebox mit GeoWorks 1.2.8 deutsch geprueft, noch nicht auf
+Johannes' System bestaetigt, nichts hochgeladen. Testschritte stehen
+in TESTANLEITUNG.md, Einzelheiten in README.md und TESTBERICHT.md.
+
+Neu in 1.1: echtes Datei-/Hilfe-Menue, echtes System-Hilfefenster
+(keine separate Hilfedatei kopieren, Text steckt in BACKBUCH.GEO),
+echte Rollbalken (ziehen, Seitenklick, Bild auf/ab), Info-Dialog.
+BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
+DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
+Basebox nichts aus - bitte auf dem eigenen System pruefen.

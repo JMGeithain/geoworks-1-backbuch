@@ -1,0 +1,72 @@
+# Testanleitung Backbuch 1.1
+
+Bitte auf deinem System mit GeoWorks 1.2.8 deutsch prüfen.
+Datei: `backbuch.geo` (56.768 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
+kopieren, im GeoManager per Icon (Buch mit Torte) starten.
+
+## Grundlegendes
+
+1. Startet die App, ist das Icon im GeoManager klar erkennbar?
+2. Übersicht: Kategorien links, Rezeptliste rechts, Suche unten,
+   Berkeley-Schrift, Umlaute korrekt?
+3. Kategorie „Pfefferkuchen“ anklicken, ein Rezept öffnen.
+   Zutaten und nummerierte Anleitung vollständig lesbar?
+4. Blättern: Pfeile hoch/runter, Leertaste, Bild ab, Klick in obere/
+   untere Texthälfte, Pfeile links/rechts für voriges/nächstes Rezept,
+   Esc zurück. Bitte auch **Bild auf** prüfen: In Basebox blieb diese
+   Taste wirkungslos (das GenView verbraucht sie), Pfeil hoch und
+   Maus gehen dort.
+5. Suche: „Kaese“ tippen (muss Käsekuchen und Käse-Sahne-Torte finden),
+   danach mit ä/ö/ü/ß direkt tippen, Esc leert die Suche.
+   Keine doppelten Zeichen beim Tippen?
+6. Fenster klein ziehen und maximieren: Bleibt alles lesbar und
+   bedienbar (Liste, Rezept, Einkauf, Editor)? In Basebox ließ sich
+   das Fenster vergrößern; echtes Maximieren und sehr kleines Fenster
+   bitte auf deinem System bestätigen.
+
+## Einkaufsliste und Drucken
+
+7. Rezept öffnen, „Zutaten“, eine Zutat abwählen, Menge auf „2x“,
+   „Übernehmen“. Mengen verdoppelt, abgewählte Zutat fehlt?
+8. Eigenen Eintrag eintippen (gern mit Umlauten), Eingabe.
+   Gleichen Eintrag mit Menge noch einmal: Wird zusammengezählt?
+9. Eintrag abhaken (Leertaste/Klick), „Aufräumen“, einen Eintrag
+   löschen. App schließen und neu starten: Liste noch da?
+10. „Druckdatei“ drücken: Liegt `EINKAUF.TXT` in
+    `GEOWORKS\DOCUMENT\BACKBUCH`? Im GeoManager doppelt anklicken
+    (Notizblock) und/oder in GeoWrite öffnen und wirklich ausdrucken.
+    Umlaute, Datum und `[ ]`/`[x]` auf dem Ausdruck korrekt?
+    Das ist der Punkt, den nur dein Drucker beweisen kann.
+
+## Eigene Rezepte (mitwachsende Datei)
+
+11. „Neu“: eigenes Rezept mit Umlauten anlegen (Kategorie, Titel,
+    Portionen/Zeit, Form/Temperatur/Backzeit, Zutaten zeilenweise,
+    Anleitung schrittweise), speichern.
+12. Zweites eigenes Rezept anlegen. Danach im GeoManager prüfen:
+    `DOCUMENT\BACKBUCH\BACKBUCH.DAT` ist gewachsen?
+13. App schließen, neu starten: Beide Rezepte unter „Eigene“ und in
+    ihrer Kategorie wieder da, mit „(eigen)“ markiert, per Suche
+    findbar, Zutaten in die Einkaufsliste übernehmbar?
+14. Ein eigenes Rezept ändern und speichern, eines löschen
+    (Rückfrage mit Ja/Nein). Eingebaute Rezepte lassen sich nicht
+    ändern/löschen (Fehlermeldung statt Absturz)?
+
+## Fehlerfälle
+
+15. Optional: `BACKBUCH.DAT` umbenennen/sichern und eine kaputte
+    Datei gleichen Namens hinlegen. App muss starten, den Schaden
+    offen melden und beim nächsten Speichern die kaputte Datei als
+    `BACKBUCH.SIK` sichern statt sie still zu überschreiben.
+
+## Rückmeldung
+
+Bitte kurz melden, was geht und was nicht (gern mit Screenshot).
+Erst nach deiner Bestätigung lade ich etwas auf GitHub hoch.
+
+Neu in 1.1: echtes Datei-/Hilfe-Menue, echtes System-Hilfefenster
+(keine separate Hilfedatei kopieren, Text steckt in BACKBUCH.GEO),
+echte Rollbalken (ziehen, Seitenklick, Bild auf/ab), Info-Dialog.
+BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
+DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
+Basebox nichts aus - bitte auf dem eigenen System pruefen.

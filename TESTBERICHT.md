@@ -1,0 +1,171 @@
+# Testbericht Backbuch 1.0
+
+Stand: 16. Dezember 2026. Geprüft in Basebox mit GeoWorks 1.2.8
+deutsch (800×600, 16 Farben) und per Host-Tests. **Nicht** auf
+Johannes' System bestätigt, **nichts auf GitHub hochgeladen**.
+
+## Auslieferungsdatei
+
+- `backbuch.geo`, **49.552 Byte**, Token `G1BB`, Langname „Backbuch“
+- SHA256 `d45767f0ec0471d8945ce64aae28bb2b8ccf193649f0f8fd9fa07ddf9fb2cc13`
+- Die in Basebox getestete Datei in `WORLD\BACKBUCH.GEO` ist
+  hashgleich mit dem Build und mit der Datei im ZIP (geprüft).
+- Startgröße 640×460, Maximalgröße 2048×1536, Berkeley (0202h).
+
+## Host-Tests
+
+`python3 tests/test_backbuch.py` — **686 Prüfungen bestanden**:
+
+- 7 Kategorien × 6 = 42 Rezepte, eindeutige Titel, alle Pflichtfelder,
+  Temperatur mit °C, ≥ 5 Zutaten, 6–12 Schritte, Abschnitte vorhanden.
+- LZ77-Roundtrip, Rohstrom 53.373 Byte, komprimiert 20.439 Byte,
+  CRC16 `0xb054`, Index-Offsets/-Längen und `recipe_data` exakt.
+- `BACKBUCH.DAT`: Anlegen, Wachsen (1 Rezept 89 Byte → 2 Rezepte
+  162 Byte im Format-Spiegel), Wiederladen, beschädigte Dateien
+  (Kopf, abgeschnitten, CRC-Fehler, Rest-Byte) erkannt.
+- `EINKAUF.DAT`: Roundtrip inkl. Abhaken, beschädigte Dateien erkannt.
+- Mengenlogik-Spiegel: `250`, `1,5`, `1/2`, `1 1/2`, Bereich `2-3`
+  bewusst nicht rechenbar, halb/doppelt, Zusammenführen
+  (250 g + 200 g Mehl = 450 g), keine exakten Duplikate.
+- Druckdatei: CRLF, CP850-Umlaute, `[ ]`/`[x]`, Kopf mit Datum;
+  die in Basebox erzeugte `EINKAUF.TXT` gleich mitgeprüft.
+- Quelle: Berkeley-Font-ID, keine TODO/FIXME-Platzhalter,
+  Projektname/Token, Icon-Raster 64×40.
+
+## In Basebox geprüft (GeoWorks 1.2.8 deutsch)
+
+- Icon im GeoManager in `WORLD` sichtbar (Buch mit Torte), Start per
+  Doppelklick, Startansicht mit Kategorien, Liste, Suche, sechs
+  Schaltflächen, Berkeley und Umlaute korrekt.
+- Suche „Kaese“ findet Käsekuchen und Käse-Sahne-Torte; Suche nach
+  eigenem Rezept („Testkekse“) findet es.
+- Rezeptansicht mit Meta-Zeilen, Zutaten (inkl. Zwischenüberschriften),
+  nummerierter Anleitung, Gradzeichen; Scrollen per Pfeil runter/hoch,
+  Leertaste (Seite vor) und Bild ab.
+- Zutatenwahl: einzelne Zutat abwählen, Menge 1x → 2x, Übernehmen;
+  verdoppelte Mengen korrekt (z. B. 150 g Butter → 300 g), abgewählte
+  Zutat fehlt, Status zählt die übernommenen Zutaten.
+- Einkaufsliste: eigener Eintrag, Zusammenführen (300 g + 100 g
+  Zucker = 400 g), Abhaken per Klick, Löschen, Druckdatei schreiben.
+  `EINKAUF.TXT` auf dem Host geprüft: Datum 16.12.2026, `[x]`/`[ ]`,
+  CP850-Umlaute, CRLF.
+- Eigenes Rezept 1 angelegt und gespeichert: Ordner
+  `DOCUMENT\BACKBUCH` und `BACKBUCH.DAT` (255 Byte) entstanden,
+  Rezept sofort geöffnet, Kategorie/Titel/Zutaten/Schritte korrekt.
+- Eigenes Rezept 2 (Kategorie Kekse) angelegt: `BACKBUCH.DAT` wuchs
+  auf 462 Byte. Zutaten des eigenen Rezepts in die Einkaufsliste
+  übernommen und Druckdatei geschrieben.
+- GeoWorks-Neustart: Eigene (2) wieder da, Kategorie „Eigene“ zeigt
+  beide mit „(eigen)“, Einkaufsliste mit allen Einträgen erhalten.
+- Eigenes Rezept geändert (Titel „Testkekse 2“, Datei 464 Byte) und
+  danach mit Rückfrage gelöscht (Eigene 1, Datei 255 Byte).
+- Hilfeansicht mit Leertaste durchgeblättert (Einkaufsliste, Drucken,
+  Eigene Rezepte, Tasten), Esc zurück.
+- Beschädigte `BACKBUCH.DAT`/`EINKAUF.DAT`: App startet, meldet
+  „BACKBUCH.DAT ist beschädigt – eigene Rezepte nicht geladen.“,
+  eingebaute Rezepte normal nutzbar, Eigene (0).
+- Fenster vergrößern per Ziehen gesehen (größere Liste); die App
+  zeichnet aus echten Fenster-/Schriftmaßen neu.
+
+## Gefundene und behobene Fehler während des Tests
+
+- Segmentregister-Reihenfolge in Suche/Rezeptkopie/Umbenennen
+  (Suche fand anfangs nichts).
+- Bild ab ließ das Fenster weiß werden: Das GenView scrollt selbst
+  und verbraucht die Taste. Die App zeichnet jetzt relativ zum
+  sichtbaren Ausschnitt (`GrGetWinBounds`-Ursprung, Maus ebenso
+  zurückgerechnet) und übersetzt die Ausschnitt-Verschiebung in
+  Seitenblättern. Bild ab blättert jetzt.
+- Zähler/Bytezahlen wurden durch `mul` (DX:AX) gelöscht
+  (Übernahme-Zählung, Einkaufslisten-Kopf, Laden) — behoben.
+- Editor-Tippen ging verloren (Zeichen wurde von `field_len`
+  überschrieben) — behoben.
+- Fehlendes LF vor `#Zutaten` bei eigenen Rezepten — behoben.
+- Leere Endzeile erzeugte einen leeren Schritt — behoben.
+- `validate_own` fehlte ein `pop si`: Neustart mit eigenen Rezepten
+  stürzte mit „bad handle“ ab — behoben und Neustart danach geprüft.
+- Leertaste in der Hilfe blätterte nicht — behoben.
+- Beschädigte Datendateien wurden still leer gezeigt — werden jetzt
+  beim Start offen gemeldet und beim Speichern als `.SIK` gesichert.
+
+## Ehrliche Grenzen / nur auf Johannes' System prüfbar
+
+- **Kein direkter Druckknopf.** Das SDK dokumentiert keine
+  Spooler-/Drucker-API für GeoWorks 1.2.8 (Recherche in
+  `RECHERCHE-DRUCK-BASEBOX.md`). Geliefert wird die Druckdatei
+  `EINKAUF.TXT`; Ausdruck über Notizblock/GeoWrite mit dem
+  eingestellten Drucker. Echter Ausdruck nur bei Johannes prüfbar.
+- **Bild auf** blieb in Basebox wirkungslos (GenView verbraucht die
+  Taste, Ausschnitt ändert sich nicht); Pfeil hoch, Leertaste,
+  Bild ab und Maus blättern. Auf echter Tastatur bitte bestätigen.
+- Echtes Maximieren und sehr kleines Fenster ließen sich mit dem
+  Testhelfer nicht zuverlässig auslösen (Ziehen vergrößerte das
+  Fenster; Klicks auf die Fensterknöpfe minimierten). Bitte auf
+  Johannes' System prüfen.
+- Umlaut-Tippen (ä/ö/ü/ß) konnte der Testhelfer wegen
+  QWERTZ-/Shift-Abbildung nicht zuverlässig senden; Anzeige und
+  Suche mit ausgeschriebenen Umlauten sind geprüft, direktes Tippen
+  bitte bestätigen. Entprellung: Doppelbuchstaben und Satzzeichen
+  in Suche/Einkauf/Editor ohne Doppelzeichen gesehen.
+- Basebox-Screenshots vertauschen Rot/Blau; Farben bitte am echten
+  System beurteilen. 16 Farben sind der normale Modus, eine eigene
+  Echtfarben-Fassung gibt es wie bei den anderen GeoWorks-1-Apps nicht.
+- Stress an den Obergrenzen (40 eigene Rezepte, 128 Einträge) ist
+  per Format-/Logiktests und Zähl-/Meldecode abgesichert, aber nicht
+  vollständig in der GUI durchgespielt.
+
+## Vorschau
+
+`vorschau/01-uebersicht.png` bis `07-icon.png`: Übersicht, Rezept,
+Einkaufsliste, eigenes Rezept im Editor, Icon im GeoManager,
+größeres Fenster, Icon-Entwurf. Screenshots aus der laufenden App;
+Rot/Blau ist in Basebox-Aufnahmen vertauscht.
+
+## Version 1.1 (16. Dezember 2026)
+
+`fertig/backbuch.geo` 56.768 Byte, SHA256 `5456946cb2c8e2b7d8cf7537ef5eec17f84f133172c2e559ad2f36b6b972cff4`,
+hashgleich mit der in Basebox (GeoWorks 1.2.8 deutsch) getesteten
+Datei in `testdrive/dosdrive/GEOWORKS/WORLD/BACKBUCH.GEO`.
+Host-Tests: 686 Prüfungen bestanden.
+
+Echt systemeigen: GenPrimary mit Menüleiste (Datei/Hilfe als
+GenInteraction-Menüs mit GenTrigger-Einträgen, Verlassen F3 an die
+Application), GenView mit echten Bildlaufleisten (Attribute
+0xF830/0x8080, Dokumentgröße per Nachricht 0x421F), Hilfefenster als
+GenTextDisplay-Dialog mit eigener Bildlaufleiste und Seite
+hoch/runter, Info als GenSummons mit eigener GenView. Kein
+GenMenu/GenHelpControl in 1.2.8 belegt; Hilfe als eingebettetes
+Fenster wie AMATEUR/UKI/CLOCK, keine externe Hilfedatei.
+
+In Basebox geprüft: Start per GeoManager-Icon, Datei-Menü
+aufgeklappt und alle Punkte ausgeführt (Rezept öffnen, Neues
+eigenes Rezept, Ändern/Löschen mit Rückfrage, Einkaufsliste,
+Druckdatei schreiben inkl. EINKAUF.TXT auf dem Host und
+Zusammenzählen 80 g + 200 g Zucker = 280 g, Verlassen), Hilfe-Menü,
+Hilfefenster blättern (Seite runter) und Esc, Info-Dialog OK,
+Rollbalken ziehen in Liste und Rezept, Bild ab und Bild auf in
+Liste und Rezept ohne Layout-Schrumpfen und ohne
+Überlagerungs-Spuren, Suche "kaese" findet Käse-Rezepte,
+Zutatenwahl und Übernehmen, eigenes Rezept angelegt
+(BACKBUCH.DAT 255 -> 373 Byte, eigene Rezepte: 2) und wieder
+gelöscht (255 Byte), 1.0-Daten (Eigene (1)) werden gelesen,
+Maximieren füllt den Bildschirm, Editor im kleinen Fenster
+kompakt bedienbar.
+
+Gefundene und behobene Fehler: ST_W wurde aus zerstörtem AX
+gerechnet (Fensterbreite minus Origin-y, Layout schrumpfte beim
+Scrollen); Dokumentbreite/-höhe nie unter 640/460 melden, sonst
+passt die View ihre Größe an und schrumpft; Primary braucht die
+Tetris-/Net-Hinweise, sonst ändert die View bei jeder
+Dokumentgrößen-Meldung ihre Geometrie (Suche machte das Fenster
+riesig grau); PDF-Dateimenü-Weg (leerer Moniker) ohne PrintControl
+riesig grau, Net-Weg mit eigenem "Datei"-Moniker geht;
+MSG_GEN_VIEW_SET_ORIGIN-Kandidat 0x4212 wirkt in 1.2.8 nicht,
+Scroll-Sync läuft über Origin aus GrGetWinBounds plus
+Vollbild-Neuzeichnen nach Origin-Wechsel gegen Spuren.
+
+Grenzen: F1 löste in Basebox nichts aus (Accelerator steht im
+Menü), echter Ausdruck, CUA-Stil, Farben (Basebox-Screenshots
+vertauschen Rot/Blau) und Umlaut-Tastatur bleiben Johannes' Retest.
+Kochbuch 1.1 ist separat gebaut; die hier gefundenen
+Scroll-/Geometrie-Erkenntnisse sind dorthin übertragbar.
