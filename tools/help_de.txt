@@ -22,22 +22,22 @@ B Ein Klick in die obere oder untere Texthälfte blättert zurück oder vor.
 B Pfeile links und rechts zeigen das vorige oder nächste Rezept.
 B Esc geht zurück zur Übersicht.
 H Zutaten wählen und Menge
-T Im Rezept auf „Zutaten“ drücken: Dort lassen sich die Zutaten einzeln abhaken, die auf die Einkaufsliste sollen, und die Menge wählen: halb, einfach oder doppelt. „Übernehmen“ trägt die gewählten Zutaten mit der gewählten Menge in die Einkaufsliste ein.
+T Im Rezept auf „Zutaten“ drücken: Dort lassen sich die Zutaten einzeln abhaken, die auf die Einkaufsliste sollen, und die Menge wählen: halb, einfach oder doppelt. Im Backbuch-Menü trägt „Übernehmen (Zutatenwahl)“ die gewählten Zutaten mit der gewählten Menge in die Einkaufsliste ein.
 B Leertaste oder Klick aufs Kästchen hakt eine Zutat ab oder wieder an.
 B Gleiche Zutaten werden zusammengezählt, zum Beispiel werden 250 g Mehl und 200 g Mehl zu 450 g Mehl.
 H Einkaufsliste
 T Die Einkaufsliste zeigt alle übernommenen Zutaten mit Kästchen zum Abhaken beim Einkaufen. Sie bleibt nach dem Neustart erhalten und fasst bis zu 128 Einträge.
 B Eigene Einträge unten eintippen und Eingabe drücken.
 B Leertaste oder Klick aufs Kästchen hakt einen Eintrag ab.
-B „Aufräumen“ entfernt alle abgehakten Einträge auf einmal.
+B „Einkauf aufräumen“ im Backbuch-Menü entfernt alle abgehakten Einträge auf einmal.
 B Über Datei und Einkaufsliste kommt man jederzeit zur Liste, auch ohne geöffnetes Rezept.
 H Druckdatei und Drucken
-T Das Backbuch druckt nicht direkt. „Druckdatei“ im Rezept, in der Einkaufsliste oder über Datei und Druckdatei schreiben schreibt die Einkaufsliste als Textdatei EINKAUF.TXT in den Ordner DOCUMENT\BACKBUCH, mit Datum und Kästchen [ ] und [x].
+T Das Backbuch druckt nicht direkt. Datei und Druckdatei schreiben schreibt die Einkaufsliste als Textdatei EINKAUF.TXT in den Ordner DOCUMENT\BACKBUCH, mit Datum und Kästchen [ ] und [x].
 B Diese Datei im GeoManager doppelklicken (sie öffnet sich im Notizblock) oder in GeoWrite öffnen.
 B Dort über Datei und Drucken ausdrucken. So druckt der eingestellte GeoWorks-Drucker mit seinem Treiber.
 H Eigenes Rezept anlegen
 T Über Datei und Neues eigenes Rezept oder den Knopf „Neu“ ein eigenes Rezept anlegen: Kategorie mit den Pfeilen wählen, Titel, Portionen und Zeit, Form und Temperatur, Zutaten (eine je Zeile) und Anleitung (ein Schritt je Zeile) eintragen. Tab geht ins nächste Feld.
-B „Speichern“ schreibt das Rezept in die Datei BACKBUCH.DAT im Ordner DOCUMENT\BACKBUCH.
+B „Rezept speichern“ im Backbuch-Menü schreibt das Rezept in die Datei BACKBUCH.DAT im Ordner DOCUMENT\BACKBUCH.
 B Die Datei wächst mit jedem Rezept und bleibt nach dem Neustart erhalten.
 B Höchstens 40 eigene Rezepte, zusammen etwa 16 KB.
 H Eigenes Rezept ändern und löschen
@@ -45,8 +45,10 @@ T Ein eigenes Rezept in der Liste auswählen und über Datei und Eigenes Rezept 
 B Datei und Eigenes Rezept löschen entfernt das ausgewählte eigene Rezept nach einer Rückfrage endgültig aus BACKBUCH.DAT.
 B Eigene Rezepte lassen sich wie eingebaute lesen, suchen und für die Einkaufsliste nutzen.
 H Menüs
-B Datei: Rezept öffnen, Neues eigenes Rezept, Eigenes Rezept ändern, Eigenes Rezept löschen, dazu Einkaufsliste und Druckdatei schreiben. Verlassen mit F3 beendet das Backbuch.
-B Hilfe: Hilfe zum Backbuch öffnet dieses Fenster (im Menü mit F1 angegeben; geht F1 auf Ihrem System nicht, nehmen Sie Menü oder Hilfe-Knopf). Info über Backbuch zeigt Name und Version.
+B Datei: Rezept öffnen, Neues eigenes Rezept, Eigenes Rezept ändern, Eigenes Rezept löschen, dazu Einkaufsliste, Druckdatei schreiben und Info über Backbuch mit Logo (Esc oder OK schließt). Verlassen mit F3 beendet das Backbuch.
+B Backbuch: Übernehmen, Alle und Keine Zutaten, Menge wechseln, Einkauf aufräumen und leeren, Rezept speichern, Kategorie wechseln, Nächstes Feld, Feld leeren, Bearbeiten abbrechen und Rückfrage Ja oder Nein.
+B Hilfe: Hilfe zum Backbuch öffnet dieses Fenster (im Menü mit F1 angegeben; geht F1 auf Ihrem System nicht, nehmen Sie Menü oder Hilfe-Knopf).
+B Die Knopfleiste unten hat echte Knöpfe der Oberfläche: Zurück, Öffnen, Zutaten, Einkauf, Neu, Ändern, Löschen und Hilfe.
 H Tastatur
 B Eingabe: öffnen oder übernehmen.
 B Esc: zurück, Suche leeren, Fenster schließen.

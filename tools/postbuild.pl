@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Nachbearbeitung fuer Backbuch 1.1 (GeoWorks 1, Ensemble-1.2-Profil des
+# Nachbearbeitung fuer Backbuch 1.2 (GeoWorks 1, Ensemble-1.2-Profil des
 # pcgeos-1-sdk-v2). Das SDK baut nur ein minimales Fenster (Primary, Titel,
 # View). Dieses Skript ersetzt danach die Ressource 3 (den Interface-Block)
 # durch einen erweiterten, echten Objektbaum der Oberflaeche:
@@ -20,8 +20,13 @@
 #     nachgebaut ist.
 #   * "Info ueber Backbuch" als GenSummons-Dialog in einer unsichtbaren
 #     Gruppe, wie in der BeispielApp 2.4 (ueber Net uebernommen): innen
-#     eine GenView fester Groesse, deren Ausgabe der Prozess zeichnet,
-#     darunter eine Leiste mit OK-Knopf.
+#     eine GenView fester Groesse, deren Ausgabe der Prozess zeichnet
+#     (seit 1.2 mit JME-Logo wie PDF-Betrachter/Kochbuch), darunter
+#     eine Leiste mit OK-Knopf. Der Menuepunkt steht seit 1.2 im
+#     Datei-Menue vor der Verlassen-Gruppe (PDF/Kochbuch-Muster).
+#   * Echte Knopfleiste unter der View (seit 1.2, Kochbuch-Muster):
+#     GenInteraction mit sechs GenTriggern, Beschriftungen je Modus
+#     als Moniker-Chunks, Umschalten per sync_buttons im Prozess.
 #   * Die Haupt-View bekommt die echten Rollbalken der Oberflaeche
 #     (Attribute 0xF830 / 0x8080 wie die Seiten-View des PDF-Betrachters,
 #     dort von GeoDraw abgeschaut) und waechst mit dem Fenster
@@ -135,15 +140,15 @@ set16(\$primary, 0x1e, 0x80);
 $chunks{0x24} = [$primary, 3];
 $chunks{0x26} = [text_moniker($g->{long_name}), 2];
 
-# Haupt-View (GenView, Ordinal 75), 640x460: Geschwister ist das
-# Datei-Menue, Hinweise in 0x2A. Die Felder entsprechen der SDK-View,
+# Haupt-View (GenView, Ordinal 75), 640x460: Geschwister ist die
+# Knopfleiste (danach Datei-Menue), Hinweise in 0x2A. Die Felder entsprechen der SDK-View,
 # aber mit den Rollbalken-Attributen des PDF-Betrachters (0x2E=0xF830,
 # 0x30=0x8080), Hoechstgroesse 10000x10000 (waechst mit dem Fenster),
 # Schrittweiten 10 (waagerecht) und 17 (senkrecht, eine Textzeile),
 # Raender 20/15 und Ausgabe an den Prozess (0x44=0x1000), der den
 # Inhalt zeichnet und die Dokumentgroesse setzt.
 {
-    my $v = base(75, sibling => [0x2c, SAME_BLOCK], hints => 0x2a);
+    my $v = base(75, sibling => [0x94, SAME_BLOCK], hints => 0x2a);
     $v .= "\0" x (71 - length($v));
     my %f = (0x20 => 1, 0x24 => 1, 0x2a => 15, 0x2e => 0xf830, 0x30 => 0x8080,
              0x32 => 640, 0x34 => 460, 0x36 => 10000, 0x38 => 10000,
@@ -164,7 +169,7 @@ $chunks{0x2a} = [pack('v4', 0x4015, 4, 0x4014, 4), 2];
 # Oberflaeche baut das Datei-Menue samt Verlassen) wurde in Basebox
 # geprueft und verworfen: Ohne PrintControl wurde das Popup riesig
 # grau und "Verlassen" fehlte.
-$chunks{0x2c} = [base(80, sibling => [0x4e, SAME_BLOCK], child => [0x32, SAME_BLOCK],
+$chunks{0x2c} = [base(80, sibling => [0xc2, SAME_BLOCK], child => [0x32, SAME_BLOCK],
                       moniker => 0x2e, hints => 0x30) . pack('C', 2), 3];
 $chunks{0x2e} = [moniker('Datei', 0), 2];
 $chunks{0x30} = [pack('vv', 0x4005, 4), 2];
@@ -200,7 +205,7 @@ $chunks{0x44} = [base(68, sibling => [0x43, SAME_BLOCK], moniker => 0x90,
 $chunks{0x90} = [moniker('Verlassen', 0), 2];
 my @unter_knoepfe = (
     [0x46, 'Einkaufsliste',         0, 0x4a],  # E
-    [0x4a, 'Druckdatei schreiben',  0, 0x42],  # D, danach Verlassen-Gruppe
+    [0x4a, 'Druckdatei schreiben',  0, 0x78],  # D, danach Info
 );
 for my $k (@unter_knoepfe) {
     my ($chunk, $text, $mn, $sib) = @$k;
@@ -220,7 +225,7 @@ $chunks{0x52} = [pack('vv', 0x4005, 4), 2];
 # sich von selbst oeffnet, wie in GeoZeit/Net/AMATEUR.GEO. Beschleuniger
 # 0x0F80 ist der Versuch, F1 als Hilfe-Taste zu bekommen. Die Hinweise
 # (Fenstergroesse 0x4041 usw.) stammen unveraendert aus Net.
-$chunks{0x54} = [base(80, sibling => [0x78, SAME_BLOCK], child => [0x5a, SAME_BLOCK],
+$chunks{0x54} = [base(80, sibling => [0x4f, SAME_BLOCK], child => [0x5a, SAME_BLOCK],
                       moniker => 0x56, hints => 0x58, accel => 0x0f80)
                  . pack('C', 0x42), 3];
 $chunks{0x56} = [moniker('Hilfe zum Backbuch', 0), 2];
@@ -261,11 +266,11 @@ $chunks{0x74} = [base(68, sibling => [0x69, SAME_BLOCK], moniker => 0x76,
                  . pack('vvv', 0, 0, 0), 3];
 $chunks{0x76} = [moniker("Schlie\xa7en", 0xfe), 2];
 
-# "Info ueber Backbuch" als letzter Eintrag des Hilfe-Menues:
-# Geschwister ist das Ende der Hilfe-Menue-Kinderliste (0x4F =
-# Hilfe-Menue|1), Nachricht 0x0C10 an den Prozess wie die anderen
-# Menue-Knoepfe.
-$chunks{0x78} = [base(68, sibling => [0x4f, SAME_BLOCK], moniker => 0x7a,
+# "Info ueber Backbuch" im Datei-Menue vor der Verlassen-Gruppe
+# (seit 1.2, PDF/Kochbuch-Muster; in 1.1 im Hilfe-Menue):
+# Geschwister ist die Verlassen-Gruppe 0x42, Nachricht 0x0C10
+# an den Prozess wie die anderen Menue-Knoepfe.
+$chunks{0x78} = [base(68, sibling => [0x42, SAME_BLOCK], moniker => 0x7a,
                       states => 0xc004) . pack('vvv', 0, 0x1000, 0x0c10), 7];
 $chunks{0x7a} = [moniker("Info \x9fber Backbuch", 0), 2];
 
@@ -305,6 +310,65 @@ $chunks{0x8a} = [base(68, sibling => [0x87, SAME_BLOCK], moniker => 0x8c,
 $chunks{0x8c} = [moniker('OK', 0xfe), 2];
 $chunks{0x8e} = [pack('vv', 0x4003, 4), 2];
 
+
+# Echte Knopfleiste unter der View (Kochbuch-1.2-Muster):
+# GenInteraction (80, Attribut 2), Hinweis 0x402B = Kinder
+# nebeneinander, Geschwister ist das Datei-Menue (Menues zieht
+# die Oberflaeche in die Menueleiste). Acht GenTrigger (68,
+# 0x9A bis 0xBA) mit fester Beschriftung; jeder schickt 0x0C10
+# an den Prozess, DX = Chunk (act_bar in backbuch.nasm). Ein
+# Beschriftungswechsel je Modus ist in GeoWorks 1 nicht belegt
+# moeglich (MSG_GEN_USE_VIS_MONIKER-Kandidaten in Basebox
+# wirkungslos, Kochbuch 1.2), darum feste Knoepfe plus
+# modus-spezifische Aktionen im Backbuch-Menue unten.
+my @btn_labels = ("Zur\x9fck", "\x85ffnen", 'Zutaten', 'Einkauf',
+                  'Neu', "\x80ndern", "L\x9aschen", 'Hilfe');
+$chunks{0x94} = [base(80, sibling => [0x2c, SAME_BLOCK],
+                      child => [0x9a, SAME_BLOCK], hints => 0x96)
+                 . pack('C', 2), 3];
+$chunks{0x96} = [pack('vv', 0x402b, 4), 2];
+for my $i (0..7) {
+    my $th = 0x9a + 4*$i;
+    my $sib = $i < 7 ? $th + 4 : 0x95;   # 0x95 = Leiste|1
+    $chunks{$th} = [base(68, sibling => [$sib, SAME_BLOCK],
+                         moniker => $th + 2, states => 0xc004)
+                    . pack('vvv', 0, 0x1000, 0x0c10), 7];
+    $chunks{$th + 2} = [moniker($btn_labels[$i], 0xff), 2];
+}
+
+# Backbuch-Menue zwischen Datei- und Hilfe-Menue (wie das
+# Kochbuch-Menue): modus-spezifische Aktionen der frueheren
+# gezeichneten Knoepfe. Eintraege 0xC8..0xF8 schicken 0x0C10,
+# der Prozess ordnet sie ueber bb_menu_table Modus/Index zu;
+# Ja/Nein beantworten eine offene Rueckfrage.
+$chunks{0xc2} = [base(80, sibling => [0x4e, SAME_BLOCK], child => [0xc8, SAME_BLOCK],
+                      moniker => 0xc4, hints => 0xc6) . pack('C', 2), 3];
+$chunks{0xc4} = [moniker('Backbuch', 0), 2];
+$chunks{0xc6} = [pack('vv', 0x4005, 4), 2];
+my @bb_knoepfe = (
+    [0xc8, "\x86bernehmen (Zutatenwahl)", 0],
+    [0xcc, 'Alle Zutaten',               0],
+    [0xd0, 'Keine Zutaten',              0],
+    [0xd4, 'Menge wechseln',             0],
+    [0xd8, "Einkauf aufr\x8aumen",      8],
+    [0xdc, 'Einkauf leeren',             8],
+    [0xe0, 'Rezept speichern',           7],
+    [0xe4, 'Kategorie wechseln',         3],
+    [0xe8, "N\x8achstes Feld",          0],
+    [0xec, 'Feld leeren',                0],
+    [0xf0, 'Bearbeiten abbrechen',       11],
+    [0xf4, "R\x9fckfrage: Ja",          11],
+    [0xf8, "R\x9fckfrage: Nein",        13],
+);
+for my $i (0..$#bb_knoepfe) {
+    my ($chunk, $text, $mn) = @{$bb_knoepfe[$i]};
+    my $sib = $i < $#bb_knoepfe ? $chunk + 4 : 0xc3;  # Backbuch|1
+    $chunks{$chunk} = [base(68, sibling => [$sib, SAME_BLOCK],
+                            moniker => $chunk + 2, states => 0xc004)
+                       . pack('vvv', 0, 0x1000, 0x0c10), 7];
+    $chunks{$chunk + 2} = [moniker($text, $mn), 2];
+}
+
 # Primary-Hinweise wie Tetris/Net/Kochbuch: Expandieren plus
 # Fenstergroessen-Hinweis. Ohne Hinweise aenderte die View bei
 # jeder Dokumentgroessen-Meldung ihre Geometrie (Suche tippen
@@ -312,10 +376,11 @@ $chunks{0x8e} = [pack('vv', 0x4003, 4), 2];
 $chunks{0x92} = [pack('v16', 0x4014, 4, 0x4015, 4, 0x4037, 4, 0x402c, 4,
                       0x4041, 16, 0x0007, 0, 0, 0, 0x8266, 0x8266), 2];
 
-# Blockgroesse aus dem letzten Chunk 0x92: Die Chunk-Tabelle beginnt bei
-# 0x20, jeder Chunk belegt einen Eintrag; die Anzahl muss gerade sein
+# Blockgroesse aus dem letzten Chunk (letzter Backbuch-Menue-
+# Moniker 0xFA): Die Chunk-Tabelle beginnt bei 0x20, jeder
+# Chunk belegt einen Eintrag; die Anzahl muss gerade sein
 # (object_block verlangt das), darum ggf. aufrunden.
-my $last_chunk = 0x92;
+my $last_chunk = 0xfa;
 my $chunk_count = ($last_chunk + 2 - 0x20) / 2;
 $chunk_count++ if $chunk_count % 2;
 $res[3]{data} = object_block(3, \%chunks, $chunk_count);
@@ -338,5 +403,5 @@ my $new = build_geode(
 open my $f, '>:raw', $out or die "$out: $!";
 print $f $new->{raw};
 close $f;
-printf "%s: %d Byte, %d Ressourcen, Datei-/Hilfe-Menue und Info-Dialog eingebaut\n",
+printf "%s: %d Byte, %d Ressourcen, Menues, echte Knopfleiste und Info-Dialog eingebaut\n",
     $out, length($new->{raw}), scalar @res;

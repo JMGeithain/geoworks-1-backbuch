@@ -12,7 +12,7 @@ ROOT = os.path.dirname(HERE)
 
 GEOS_MAP = {
     'Ä': 0x80, 'Ö': 0x85, 'Ü': 0x86, 'ä': 0x8A, 'ö': 0x9A,
-    'ü': 0x9F, 'ß': 0xA7, '°': 0xA1,
+    'ü': 0x9F, 'ß': 0xA7, '°': 0xA1, '©': 0xA9,
 }
 
 STRINGS = {
@@ -26,12 +26,15 @@ STRINGS = {
     'str_menu_only_list': 'Öffnen geht nur in der Rezeptliste.',
     'str_menu_edit_where': 'Ändern geht in der Liste oder im Rezept.',
     'str_menu_delete_where': 'Löschen geht in der Liste oder im Rezept.',
-    'str_info_version': 'Version 1.1',
-    'str_info_line1': 'Rezepte für Kuchen, Torten, Plätzchen,',
-    'str_info_line2': 'Kekse, Pfefferkuchen und mehr',
-    'str_info_line3': 'Einkaufsliste mit Druckdatei,',
-    'str_info_line4': 'eigene Rezepte in BACKBUCH.DAT',
-    'str_info_copy': '(C) 2026 Johannes',
+    'str_menu_wrong': 'Das geht in dieser Ansicht nicht.',
+    'str_info_version': 'Version 1.2 für GeoWorks Ensemble 1.*',
+    'str_info_line1': '42 Rezepte: Kuchen, Torten, Plätzchen,',
+    'str_info_line2': 'Kekse, Pfefferkuchen und mehr.',
+    'str_info_line3': 'Einkaufsliste mit Druckdatei, eigene Rezepte',
+    'str_info_line4': 'wachsen in DOCUMENT\\BACKBUCH\\BACKBUCH.DAT.',
+    'str_info_line5': 'Hilfe: Menü Hilfe oder Taste F1.',
+    'str_info_copy': '2026 © by Möllerjaner',
+    'str_info_author': 'Johannes Möller, Syhra',
     'str_own_mark': '(eigen)',
     'str_box_empty': '[ ] ',
     'str_box_checked': '[x] ',
@@ -180,7 +183,7 @@ def geos_db(text):
     for ch in text:
         if ch in GEOS_MAP or ord(ch) >= 128 or ch == '\n':
             if buf:
-                parts.append('"%s"' % buf.replace('\\', '\\\\').replace('"', '""'))
+                parts.append('"%s"' % buf)  # NASM-Strings literal, kein Escaping
                 buf = ''
             if ch == '\n':
                 parts.append('10')
@@ -188,13 +191,13 @@ def geos_db(text):
                 parts.append('0x%02x' % GEOS_MAP[ch])
         elif ch == '"':
             if buf:
-                parts.append('"%s"' % buf.replace('\\', '\\\\'))
+                parts.append('"%s"' % buf)
                 buf = ''
             parts.append('34')
         else:
             buf += ch
     if buf:
-        parts.append('"%s"' % buf.replace('\\', '\\\\'))
+        parts.append('"%s"' % buf)
     if not parts:
         return 'db 0'
     return 'db ' + ','.join(parts) + ',0'
