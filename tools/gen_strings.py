@@ -27,7 +27,7 @@ STRINGS = {
     'str_menu_edit_where': 'Ändern geht in der Liste oder im Rezept.',
     'str_menu_delete_where': 'Löschen geht in der Liste oder im Rezept.',
     'str_menu_wrong': 'Das geht in dieser Ansicht nicht.',
-    'str_info_version': 'Version 1.2 für GeoWorks Ensemble 1.*',
+    'str_info_version': 'Version 1.3 für GeoWorks Ensemble 1.*',
     'str_info_line1': '42 Rezepte: Kuchen, Torten, Plätzchen,',
     'str_info_line2': 'Kekse, Pfefferkuchen und mehr.',
     'str_info_line3': 'Einkaufsliste mit Druckdatei, eigene Rezepte',

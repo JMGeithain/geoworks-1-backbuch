@@ -38,9 +38,11 @@ BERKELEY = 0x0202
 BLACK, BLUE = 0, 1
 # Element-Offsets in der Zeichen-Tabelle (6 + 18 * Index)
 E_BODY, E_TITLE, E_HEAD, E_HIGH = 0x60, 0x2a, 0x3c, 0x4e
+# Seit 1.3 eine Stufe kleiner als 1.2 (Text 12->11,
+# Ueberschrift 14->12, Titel 18->16), wie die Inhaltsansichten.
 elems = [  # (Offset, Punktgroesse, Farbe)
-    (0x06, 12, BLACK), (0x18, 12, BLACK), (0x2a, 18, BLUE), (0x3c, 14, BLUE),
-    (0x4e, 12, BLUE), (0x60, 12, BLACK), (0x72, 12, BLACK)]
+    (0x06, 11, BLACK), (0x18, 11, BLACK), (0x2a, 16, BLUE), (0x3c, 12, BLUE),
+    (0x4e, 11, BLUE), (0x60, 11, BLACK), (0x72, 11, BLACK)]
 P_TITLE, P_HEAD, P_TEXT, P_SHORT, P_BULLET = 0x13, 0x0d, 0x0f, 0x11, 0x12
 
 # Der Titel steht immer als erster Absatz in der Hilfe.
