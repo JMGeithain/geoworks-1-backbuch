@@ -1,0 +1,66 @@
+# Backbuch Hilfe -> echtes Hilfefenster (tools/gen_helptext.py).
+# Zeilen: "H " Überschrift, "T " Text, "B " Aufzählung, "C " Fortsetzung
+# einer Aufzählung, "S " hervorgehobene Zeile, leere Zeile = Absatzende.
+# Das Textobjekt bricht die Zeilen selbst um, Absätze also in eine Zeile.
+S Zum Blättern in dieser Hilfe…
+B Die Bildlaufleiste rechts benutzen oder die Knöpfe Seite hoch und Seite runter unten im Fenster. Schließen geht mit dem Knopf Schließen oder der Taste Esc.
+H Übersicht
+T Das Backbuch enthält 42 eingebaute Rezepte in sieben Kategorien: Kuchen, Torten, Plätzchen, Kekse, Pfefferkuchen, Muffins und Blechkuchen sowie Brot und Brötchen. Dazu kommen eigene Rezepte, die in einer Datei mitwachsen, und eine Einkaufsliste mit Druckdatei.
+B Links eine Kategorie wählen, rechts erscheint die Liste ihrer Rezepte.
+B Ein Rezept anklicken wählt es aus, ein zweiter Klick oder die Eingabetaste öffnet es. Das geht auch über Datei und Rezept öffnen.
+B Eigene Rezepte stehen in der Kategorie Eigene und zusätzlich in ihrer eigenen Kategorie; sie sind mit (eigen) markiert.
+H Suche
+T Einfach lostippen: Gesucht wird in Titel, Zutaten und Kategorie aller Rezepte, auch der eigenen. Die Suche ist großzügig bei Umlauten, auch „Kaese“ findet Käse und „Kase“ ebenso.
+B Esc leert die Suche und zeigt wieder die Kategorie.
+B Tab wechselt zur nächsten Kategorie.
+B Die Rücktaste löscht das letzte Suchzeichen.
+H Rezept lesen
+T Ein geöffnetes Rezept zeigt Portionen oder Stückzahl, Zeit, Form und Temperatur, die Zutaten und die Anleitung Schritt für Schritt bis zur Fertigstellung.
+B Mit der Bildlaufleiste rechts im Fenster blättern, oder mit Bild auf und Bild ab eine Seite vor und zurück.
+B Pfeile hoch und runter blättern zeilenweise, die Leertaste eine Seite vor.
+B Ein Klick in die obere oder untere Texthälfte blättert zurück oder vor.
+B Pfeile links und rechts zeigen das vorige oder nächste Rezept.
+B Esc geht zurück zur Übersicht.
+H Zutaten wählen und Menge
+T Im Rezept auf „Zutaten“ drücken: Dort lassen sich die Zutaten einzeln abhaken, die auf die Einkaufsliste sollen, und die Menge wählen: halb, einfach oder doppelt. „Übernehmen“ trägt die gewählten Zutaten mit der gewählten Menge in die Einkaufsliste ein.
+B Leertaste oder Klick aufs Kästchen hakt eine Zutat ab oder wieder an.
+B Gleiche Zutaten werden zusammengezählt, zum Beispiel werden 250 g Mehl und 200 g Mehl zu 450 g Mehl.
+H Einkaufsliste
+T Die Einkaufsliste zeigt alle übernommenen Zutaten mit Kästchen zum Abhaken beim Einkaufen. Sie bleibt nach dem Neustart erhalten und fasst bis zu 128 Einträge.
+B Eigene Einträge unten eintippen und Eingabe drücken.
+B Leertaste oder Klick aufs Kästchen hakt einen Eintrag ab.
+B „Aufräumen“ entfernt alle abgehakten Einträge auf einmal.
+B Über Datei und Einkaufsliste kommt man jederzeit zur Liste, auch ohne geöffnetes Rezept.
+H Druckdatei und Drucken
+T Das Backbuch druckt nicht direkt. „Druckdatei“ im Rezept, in der Einkaufsliste oder über Datei und Druckdatei schreiben schreibt die Einkaufsliste als Textdatei EINKAUF.TXT in den Ordner DOCUMENT\BACKBUCH, mit Datum und Kästchen [ ] und [x].
+B Diese Datei im GeoManager doppelklicken (sie öffnet sich im Notizblock) oder in GeoWrite öffnen.
+B Dort über Datei und Drucken ausdrucken. So druckt der eingestellte GeoWorks-Drucker mit seinem Treiber.
+H Eigenes Rezept anlegen
+T Über Datei und Neues eigenes Rezept oder den Knopf „Neu“ ein eigenes Rezept anlegen: Kategorie mit den Pfeilen wählen, Titel, Portionen und Zeit, Form und Temperatur, Zutaten (eine je Zeile) und Anleitung (ein Schritt je Zeile) eintragen. Tab geht ins nächste Feld.
+B „Speichern“ schreibt das Rezept in die Datei BACKBUCH.DAT im Ordner DOCUMENT\BACKBUCH.
+B Die Datei wächst mit jedem Rezept und bleibt nach dem Neustart erhalten.
+B Höchstens 40 eigene Rezepte, zusammen etwa 16 KB.
+H Eigenes Rezept ändern und löschen
+T Ein eigenes Rezept in der Liste auswählen und über Datei und Eigenes Rezept ändern bearbeiten, oder im geöffneten Rezept auf „Ändern“ drücken. Eingebaute Rezepte lassen sich nicht ändern.
+B Datei und Eigenes Rezept löschen entfernt das ausgewählte eigene Rezept nach einer Rückfrage endgültig aus BACKBUCH.DAT.
+B Eigene Rezepte lassen sich wie eingebaute lesen, suchen und für die Einkaufsliste nutzen.
+H Menüs
+B Datei: Rezept öffnen, Neues eigenes Rezept, Eigenes Rezept ändern, Eigenes Rezept löschen, dazu Einkaufsliste und Druckdatei schreiben. Verlassen mit F3 beendet das Backbuch.
+B Hilfe: Hilfe zum Backbuch öffnet dieses Fenster (im Menü mit F1 angegeben; geht F1 auf Ihrem System nicht, nehmen Sie Menü oder Hilfe-Knopf). Info über Backbuch zeigt Name und Version.
+H Tastatur
+B Eingabe: öffnen oder übernehmen.
+B Esc: zurück, Suche leeren, Fenster schließen.
+B Pfeile: Auswahl, Kategorie wechseln, blättern. Bild auf und Bild ab: eine Seite blättern.
+B Tab: nächste Kategorie oder nächstes Feld. Leertaste: Seite vor oder Kästchen abhaken.
+B Rücktaste löscht in Suche, Liste und Rezepten. Umlaute ä ö ü und ß gehen überall.
+B F3: Verlassen. Hilfe über das Hilfe-Menü oder den Hilfe-Knopf.
+H Dateien und Ordner
+T Das Programm BACKBUCH.GEO gehört in den Ordner WORLD. Seine Daten legt es selbst im Ordner DOCUMENT\BACKBUCH an, man muss nichts von Hand anlegen.
+B BACKBUCH.DAT: eigene Rezepte, wächst mit jedem Rezept.
+B EINKAUF.DAT: die Einkaufsliste, bleibt nach dem Neustart erhalten.
+B EINKAUF.TXT: die Druckdatei der Einkaufsliste zum Öffnen in Notizblock oder GeoWrite.
+B BACKBUCH.SIK und EINKAUF.SIK: Sicherung einer beschädigten Datendatei, falls einmal nötig.
+H Grenzen
+B 42 eingebaute Rezepte, höchstens 40 eigene Rezepte mit zusammen etwa 16 KB.
+B Die Einkaufsliste fasst bis zu 128 Einträge.
+B Kein direkter Ausdruck: Gedruckt wird über die Druckdatei EINKAUF.TXT in Notizblock oder GeoWrite, damit der eingestellte GeoWorks-Drucker mit Treiber benutzt wird.
