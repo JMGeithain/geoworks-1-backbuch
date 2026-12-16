@@ -310,20 +310,38 @@ def test_source():
     icon = [l for l in icon if l]
     check(len(icon) == 40 and all(len(l) == 64 for l in icon),
           'Icon-Raster 64x40')
-    # Version 1.2: Infobox mit Logo/ESC, Info im Datei-Menue,
+    # Version 1.3: Inhaltsschrift eine Stufe kleiner,
+    # Infobox mit Logo/ESC unveraendert, Info im Datei-Menue,
     # echte Knopfleiste + Backbuch-Menue statt gezeichneter Knoepfe
-    check('Backbuch 1.2 fuer GeoWorks' in src, 'Version 1.2 im Quellkopf')
+    check('Backbuch 1.3 fuer GeoWorks' in src, 'Version 1.3 im Quellkopf')
     check('%include "logo.inc"' in src and 'logo_bmp' in src
           and 'KCALL 326' in src, 'JME-Logo in der Infobox')
     logo = open(os.path.join(ROOT, 'logo.inc'), encoding='utf-8').read()
     check('dw 72,72' in logo, 'Logo 72x72')
     strings = open(os.path.join(ROOT, 'strings.inc'),
                    encoding='utf-8').read()
-    check('Version 1.2 f' in strings and 'M' in strings
-          and 'str_info_author' in strings, 'Info-Texte 1.2')
+    check('Version 1.3 f' in strings and 'M' in strings
+          and 'str_info_author' in strings, 'Info-Texte 1.3')
     check('act_bar' in src and 'bb_menu_table' in src,
           'Knopfleiste/Backbuch-Menue im Prozess')
     check('sync_buttons' not in src, 'kein wirkungsloser Moniker-Wechsel')
+    # Schriftgroessen 1.3: Inhalt 10/11/12/14 statt 11/12/14/15
+    for frag in ('mov byte [ST_BODYFS],10', 'cmp word [ST_W],360',
+                 'mov byte [ST_BODYFS],11', 'cmp word [ST_W],520',
+                 'mov byte [ST_BODYFS],12', 'cmp word [ST_W],900',
+                 'mov byte [ST_BODYFS],14'):
+        check(frag in src, 'Schriftskala 1.3: ' + frag)
+    check('mov byte [ST_BODYFS],15' not in src, 'keine 15pt mehr')
+    # Infobox unveraendert (Johannes: "das info-Menue ist super"):
+    # Titel 18, Version/Copyright 12, Beschreibung 10
+    for frag in ('mov byte [ST_FSIZE],18', 'mov byte [ST_FSIZE],10'):
+        check(frag in src, 'Infobox-Groesse unveraendert: ' + frag)
+    check(src.count('mov byte [ST_FSIZE],12') >= 2,
+          'Infobox Version/Copyright weiter 12pt')
+    helpgen = open(os.path.join(ROOT, 'tools', 'gen_helptext.py'),
+                   encoding='utf-8').read()
+    check('(0x2a, 16, BLUE)' in helpgen and '(0x3c, 12, BLUE)' in helpgen
+          and '(0x60, 11, BLACK)' in helpgen, 'Hilfe-Schrift 1.3 kleiner')
     post = open(os.path.join(ROOT, 'tools', 'postbuild.pl'),
                 encoding='utf-8').read()
     check("Info ueber Backbuch\" im Datei-Menue" in post
@@ -333,7 +351,7 @@ def test_source():
           'Knopfleiste/Backbuch-Menue (postbuild)')
     for fn in ('README.md', 'LIESMICH.txt', 'TESTANLEITUNG.md'):
         txt = open(os.path.join(ROOT, fn), encoding='utf-8').read()
-        check('1.2' in txt and '62.228' in txt, 'Version/Groesse in ' + fn)
+        check('1.3' in txt and '62.244' in txt, 'Version/Groesse in ' + fn)
 
 
 def main():
