@@ -310,6 +310,30 @@ def test_source():
     icon = [l for l in icon if l]
     check(len(icon) == 40 and all(len(l) == 64 for l in icon),
           'Icon-Raster 64x40')
+    # Version 1.2: Infobox mit Logo/ESC, Info im Datei-Menue,
+    # echte Knopfleiste + Backbuch-Menue statt gezeichneter Knoepfe
+    check('Backbuch 1.2 fuer GeoWorks' in src, 'Version 1.2 im Quellkopf')
+    check('%include "logo.inc"' in src and 'logo_bmp' in src
+          and 'KCALL 326' in src, 'JME-Logo in der Infobox')
+    logo = open(os.path.join(ROOT, 'logo.inc'), encoding='utf-8').read()
+    check('dw 72,72' in logo, 'Logo 72x72')
+    strings = open(os.path.join(ROOT, 'strings.inc'),
+                   encoding='utf-8').read()
+    check('Version 1.2 f' in strings and 'M' in strings
+          and 'str_info_author' in strings, 'Info-Texte 1.2')
+    check('act_bar' in src and 'bb_menu_table' in src,
+          'Knopfleiste/Backbuch-Menue im Prozess')
+    check('sync_buttons' not in src, 'kein wirkungsloser Moniker-Wechsel')
+    post = open(os.path.join(ROOT, 'tools', 'postbuild.pl'),
+                encoding='utf-8').read()
+    check("Info ueber Backbuch\" im Datei-Menue" in post
+          or 'Info ueber Backbuch" im Datei-Menue' in post,
+          'Info im Datei-Menue (postbuild)')
+    check('Echte Knopfleiste' in post and 'Backbuch-Menue' in post,
+          'Knopfleiste/Backbuch-Menue (postbuild)')
+    for fn in ('README.md', 'LIESMICH.txt', 'TESTANLEITUNG.md'):
+        txt = open(os.path.join(ROOT, fn), encoding='utf-8').read()
+        check('1.2' in txt and '62.228' in txt, 'Version/Groesse in ' + fn)
 
 
 def main():
