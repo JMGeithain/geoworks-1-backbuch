@@ -169,3 +169,40 @@ Menü), echter Ausdruck, CUA-Stil, Farben (Basebox-Screenshots
 vertauschen Rot/Blau) und Umlaut-Tastatur bleiben Johannes' Retest.
 Kochbuch 1.1 ist separat gebaut; die hier gefundenen
 Scroll-/Geometrie-Erkenntnisse sind dorthin übertragbar.
+
+## Version 1.2 (16.12.2026)
+
+Johannes bestätigte 1.1 („wunderbar, es läuft“) und beauftragte den
+Umbau wie im neuen Kochbuch: Infobox mit Logo und Esc, Info im
+Datei-Menü, alle Knöpfe als echte PC/GEOS-Knöpfe.
+
+- `fertig/backbuch.geo` 62.228 Byte, Token `G1BB`, SHA256
+  `96a473baf24ca650f6d1d9730c2b446ead6263a31382ee7b9b721a83bea69d5f`,
+  hashgleich Basebox-getestet und im ZIP. Nach `GEOWORKS\WORLD`
+  ersetzen, Daten in `DOCUMENT\BACKBUCH` bleiben (1.0/1.1-kompatibel).
+- Infobox wie PDF-Betrachter: Titel „Backbuch“, „Version 1.2 für
+  GeoWorks Ensemble 1.*“, JME-Logo 72×72 (`logo.inc` byteidentisch
+  zum PDF-Betrachter), Beschreibung, „2026 © by Möllerjaner /
+  Johannes Möller, Syhra“. „Info über Backbuch“ steht im Datei-Menü
+  vor Verlassen; Hilfe-Menü enthält nur die Hilfe.
+- Echte Knopfleiste (GenTrigger) unter der View: Zurück, Öffnen,
+  Zutaten, Einkauf, Neu, Ändern, Löschen, Hilfe. Keine selbst
+  gezeichneten Rechtecke mehr. Modus-spezifische Aktionen im neuen
+  Backbuch-Menü, weil ein Beschriftungswechsel je Modus per
+  MSG_GEN_USE_VIS_MONIKER in GeoWorks 1 nicht belegt möglich ist
+  (Kochbuch 1.2; ein eigener Sync-Versuch per ObjMessage blieb in
+  Basebox hängen und wurde entfernt).
+- Host-Tests: 697 Prüfungen bestanden.
+- Basebox GeoWorks 1.2.8 deutsch, eigene Testkopie: Start per
+  Icon, Übersicht mit Knopfleiste, Datei-Menü mit Info aufgeklappt
+  fotografiert, Info geöffnet (Logo), Esc schließt, erneut
+  geöffnet, OK schließt; Öffnen/Zutaten/Übernehmen in Einkaufsliste
+  mit Zusammenzählen, Hilfe-Knopf und Esc, Zurück, Suche „kaese“,
+  Neu-Editor mit Speichern über Backbuch-Menü (BACKBUCH.DAT
+  255 → 389 Byte), Neustart mit „Eigene (2)“, Druckdatei
+  EINKAUF.TXT auf dem Host geprüft, Löschen-Rückfrage mit
+  Nein und Ja über das Backbuch-Menü, Verlassen per F3.
+- Grenzen: F1 löste in Basebox weiterhin nichts aus; echtes
+  Maximieren/kleines Fenster, Umlaut-Tastatur, echter Ausdruck
+  und Farben/UI-Stil bleiben Johannes' Retest. Nichts hochgeladen;
+  GitHub-Update (gegenüber 1.1 Head `d8e4522`) ist vorbereitet.

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Backbuch 1.1 (GeoWorks 1) bauen: SDK-Build plus Nachbearbeitung mit
-# echtem Datei-/Hilfe-Menue, Hilfefenster und Info-Dialog.
+# Backbuch 1.2 (GeoWorks 1) bauen: SDK-Build plus Nachbearbeitung mit
+# echtem Datei-/Hilfe-Menue, Hilfefenster, Info-Dialog und echter Knopfleiste.
 # Aufruf: sh build.sh
 #   -> fertig/backbuch.geo (gehoert auf dem Zielsystem nach WORLD)
 # Das SDK wird neben dem Projektordner gesucht (../pcgeos-1-sdk-v2);

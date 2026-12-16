@@ -15,12 +15,15 @@ str_err_edit_dirty: db "Erst speichern oder abbrechen.",0
 str_menu_only_list: db 0x85,"ffnen geht nur in der Rezeptliste.",0
 str_menu_edit_where: db 0x80,"ndern geht in der Liste oder im Rezept.",0
 str_menu_delete_where: db "L",0x9a,"schen geht in der Liste oder im Rezept.",0
-str_info_version: db "Version 1.1",0
-str_info_line1: db "Rezepte f",0x9f,"r Kuchen, Torten, Pl",0x8a,"tzchen,",0
-str_info_line2: db "Kekse, Pfefferkuchen und mehr",0
-str_info_line3: db "Einkaufsliste mit Druckdatei,",0
-str_info_line4: db "eigene Rezepte in BACKBUCH.DAT",0
-str_info_copy: db "(C) 2026 Johannes",0
+str_menu_wrong: db "Das geht in dieser Ansicht nicht.",0
+str_info_version: db "Version 1.2 f",0x9f,"r GeoWorks Ensemble 1.*",0
+str_info_line1: db "42 Rezepte: Kuchen, Torten, Pl",0x8a,"tzchen,",0
+str_info_line2: db "Kekse, Pfefferkuchen und mehr.",0
+str_info_line3: db "Einkaufsliste mit Druckdatei, eigene Rezepte",0
+str_info_line4: db "wachsen in DOCUMENT\BACKBUCH\BACKBUCH.DAT.",0
+str_info_line5: db "Hilfe: Men",0x9f," Hilfe oder Taste F1.",0
+str_info_copy: db "2026 ",0xa9," by M",0x9a,"llerjaner",0
+str_info_author: db "Johannes M",0x9a,"ller, Syhra",0
 str_own_mark: db "(eigen)",0
 str_box_empty: db "[ ] ",0
 str_box_checked: db "[x] ",0
@@ -102,7 +105,7 @@ str_file_shop_dat: db "EINKAUF.DAT",0
 str_file_shop_new: db "EINKAUF.NEW",0
 str_file_shop_sik: db "EINKAUF.SIK",0
 str_file_print: db "EINKAUF.TXT",0
-str_print_saved: db "Gespeichert: DOCUMENT\\BACKBUCH\\EINKAUF.TXT",0
+str_print_saved: db "Gespeichert: DOCUMENT\BACKBUCH\EINKAUF.TXT",0
 str_err_print: db "Druckdatei konnte nicht geschrieben werden!",0
 str_txt_title: db "Einkaufsliste vom ",0
 str_txt_blank: db 0
@@ -258,10 +261,10 @@ unit_names:
  dw unit_name_41
  dw unit_name_42
 UNIT_COUNT equ 43
-base_dir_0: db "C:\\GEOWORKS\\DOCUMENT\\BACKBUCH",0
-base_dir_1: db "D:\\GEOWORKS\\DOCUMENT\\BACKBUCH",0
-base_dir_2: db "\\GEOWORKS\\DOCUMENT\\BACKBUCH",0
-base_dir_3: db "DOCUMENT\\BACKBUCH",0
+base_dir_0: db "C:\GEOWORKS\DOCUMENT\BACKBUCH",0
+base_dir_1: db "D:\GEOWORKS\DOCUMENT\BACKBUCH",0
+base_dir_2: db "\GEOWORKS\DOCUMENT\BACKBUCH",0
+base_dir_3: db "DOCUMENT\BACKBUCH",0
 base_dir_4: db "BACKBUCH",0
 base_dir_5: db 0
 base_dirs:

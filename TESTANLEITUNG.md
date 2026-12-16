@@ -1,7 +1,7 @@
-# Testanleitung Backbuch 1.1
+# Testanleitung Backbuch 1.2
 
 Bitte auf deinem System mit GeoWorks 1.2.8 deutsch prüfen.
-Datei: `backbuch.geo` (56.768 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
+Datei: `backbuch.geo` (62.228 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
 kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 
 ## Grundlegendes
@@ -26,13 +26,15 @@ kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 
 ## Einkaufsliste und Drucken
 
-7. Rezept öffnen, „Zutaten“, eine Zutat abwählen, Menge auf „2x“,
-   „Übernehmen“. Mengen verdoppelt, abgewählte Zutat fehlt?
+7. Rezept öffnen, Knopf „Zutaten“, eine Zutat abwählen, Menge
+   über Backbuch-Menü „Menge wechseln“ auf doppelt,
+   „Übernehmen (Zutatenwahl)“ im Backbuch-Menü. Mengen verdoppelt, abgewählte Zutat fehlt?
 8. Eigenen Eintrag eintippen (gern mit Umlauten), Eingabe.
    Gleichen Eintrag mit Menge noch einmal: Wird zusammengezählt?
-9. Eintrag abhaken (Leertaste/Klick), „Aufräumen“, einen Eintrag
+9. Eintrag abhaken (Leertaste/Klick), „Einkauf aufräumen“ im
+   Backbuch-Menü, einen Eintrag
    löschen. App schließen und neu starten: Liste noch da?
-10. „Druckdatei“ drücken: Liegt `EINKAUF.TXT` in
+10. Datei und Druckdatei schreiben: Liegt `EINKAUF.TXT` in
     `GEOWORKS\DOCUMENT\BACKBUCH`? Im GeoManager doppelt anklicken
     (Notizblock) und/oder in GeoWrite öffnen und wirklich ausdrucken.
     Umlaute, Datum und `[ ]`/`[x]` auf dem Ausdruck korrekt?
@@ -64,9 +66,15 @@ kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 Bitte kurz melden, was geht und was nicht (gern mit Screenshot).
 Erst nach deiner Bestätigung lade ich etwas auf GitHub hoch.
 
-Neu in 1.1: echtes Datei-/Hilfe-Menue, echtes System-Hilfefenster
-(keine separate Hilfedatei kopieren, Text steckt in BACKBUCH.GEO),
-echte Rollbalken (ziehen, Seitenklick, Bild auf/ab), Info-Dialog.
+Neu in 1.2 bitte besonders prüfen: Datei-Menü enthält „Info über
+Backbuch“ vor Verlassen; Infobox zeigt Logo, Version 1.2 und
+Copyright und schließt mit Esc und mit OK. Die Knopfleiste unten
+besteht aus echten Knöpfen im UI-Stil (Zurück, Öffnen, Zutaten,
+Einkauf, Neu, Ändern, Löschen, Hilfe); modus-spezifische
+Aktionen stehen im Backbuch-Menü (Übernehmen/Alle/Keine/Menge,
+Einkauf aufräumen/leeren, Rezept speichern, Kategorie, Nächstes
+Feld, Feld leeren, Abbrechen, Rückfrage Ja/Nein). Hilfe-Menü
+enthält nur noch die Hilfe.
 BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
 DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
 Basebox nichts aus - bitte auf dem eigenen System pruefen.

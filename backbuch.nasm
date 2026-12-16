@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: MIT
-; Backbuch 1.1 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
+; Backbuch 1.2 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
 ; Rezeptbuch mit 42 eingebauten Rezepten (Kuchen, Torten, Plaetzchen,
 ; Kekse, Pfefferkuchen, Muffins/Blechkuchen, Brot/Broetchen),
 ; Einkaufsliste mit Druckdatei und eigenen Rezepten, die in einer
@@ -24,10 +24,12 @@
 ; - Puffer per MemAlloc, fest+gesperrt, nie entsperrt (Segmente
 ;   bleiben fuer die Lebensdauer der App gueltig). Die ersten
 ;   4 KB jedes Blocks bleiben frei (Blockkopf, siehe GeoBibel).
-; - Version 1.1: echtes Datei-Menue (Motif, inkl. Verlassen),
-;   Hilfe-Menue mit echtem GenTextDisplay-Hilfedialog (F1) und
-;   Info-Dialog (GenSummons) statt selbst gezeichneter Hilfe;
-;   die Haupt-View hat echte Rollbalken der Oberflaeche. Die App
+; - Version 1.1: echtes Datei-Menue, Hilfe-Menue mit echtem
+;   GenTextDisplay-Hilfedialog (F1), Info-Dialog (GenSummons)
+;   und echte Rollbalken der Oberflaeche. Version 1.2: Infobox
+;   wie PDF-Betrachter/Kochbuch (Logo, ESC, OK), Info im
+;   Datei-Menue und alle Knoepfe als echte GenTrigger-Leiste
+;   unter der View statt selbst gezeichneter Rechtecke. Die App
 ;   meldet der View ihre Dokumentgroesse (Nachricht 421Fh) und
 ;   liest die sichtbare Ecke (Origin) bei jedem Zeichnen zurueck,
 ;   damit Rollbalken, Bild auf/ab und Mausrad-artiges Blaettern
@@ -38,8 +40,14 @@
 ;   gewuenschte erste Zeile gesetzt. Menuepunkte, Hilfe und Info
 ;   baut tools/postbuild.pl in die Oberflaeche ein (Chunks:
 ;   View 28h, Hilfe 54h, Info 7Eh, OK 8Ah, Menue-Sender 32h..4Ah
-;   und 78h); alle Menue-Trigger senden Nachricht 0C10h mit dem
-;   Sender-Chunk in DX an den Prozess (menu_action).
+;   und 78h, Knopfleiste 94h mit Knoepfen 9Ah..AEh); alle
+;   Trigger senden Nachricht 0C10h mit dem Sender-Chunk in DX
+;   an den Prozess (menu_action). Die Knopfleiste hat feste
+;   Beschriftungen (Zurueck/Oeffnen/Zutaten/Einkauf/Neu/
+;   Aendern/Loeschen/Hilfe, act_bar), weil ein Beschriftungs-
+;   wechsel per MSG_GEN_USE_VIS_MONIKER in GeoWorks 1 nicht
+;   belegt moeglich ist (Kochbuch 1.2 in Basebox geprueft);
+;   modus-spezifische Aktionen stehen im Backbuch-Menue.
 ; - Kein Poll-Tick: Neuzeichnung nur bei Expose und Bedienung,
 ;   daher kein Flackern. Tastatur-Entprellung wie GeoBibel:
 ;   Loslassen ueber DL Bit0 ignorieren, Funktionstasten 0,35 s,
@@ -82,6 +90,7 @@
 %define CHUNK_VIEW  0x28        ; Haupt-View mit echten Rollbalken
 %define CHUNK_HELP  0x54        ; Hilfedialog (GenTextDisplay)
 %define CHUNK_INFO  0x7e        ; Info-Dialog (GenSummons)
+%define BTN0        0x9a        ; acht echte Knoepfe 9Ah,9Eh,..BAh
 
 ; Hauptpuffer (MemAlloc, 0xB000 Byte). Erste 4 KB frei.
 %define BUF_CUR    0x1000       ; aktuelles Rezept, Klartext (5 KB)
@@ -140,7 +149,7 @@
 %define ST_H        0x8e        ; dw Fensterhoehe
 %define ST_MAGIC    0x90        ; db 0A5h = initialisiert
 %define ST_MODE     0x91        ; db MODE_*
-; 0x92 frei (frueher Modus vor Hilfe, entfaellt mit MODE_HELP)
+; 0x92 frei (Knopf-Beschriftung ist fest, Kochbuch-Muster)
 %define ST_CATF     0x93        ; db Kategoriefilter 0=Alle 1..7 8=Eigene
 %define ST_FSIZE    0x94        ; db Berkeley-Punktgroesse aktuell
 %define ST_BODYFS   0x95        ; db Berkeley-Punktgroesse Text
@@ -198,7 +207,7 @@
 %define ST_LH       0xe9        ; dw Zeilenhoehe
 %define ST_TEXTY    0xeb        ; dw Oberkante Inhalt
 %define ST_TEXTBOT  0xed        ; dw Unterkante Inhalt
-%define ST_BTNW     0xef        ; dw Schaltflaechenbreite
+; 0xef frei (frueher Schaltflaechenbreite der gezeichneten Knoepfe)
 %define ST_TXSEG    0xf1        ; dw Segment fuer text_buf
 %define ST_ROWS     0xf3        ; dw sichtbare Listenzeilen
 %define ST_CATW     0xf5        ; dw Breite Kategoriespalte
@@ -594,7 +603,8 @@ set_origin_y:
 
 ; ---------------------------------------------------------- Info-Dialog
 ; Inhalt der Info-View (420x252, GenSummons aus postbuild.pl)
-; zeichnen: grauer Grund, zentrierte Berkeley-Zeilen. Die
+; zeichnen wie PDF-Betrachter/Kochbuch: Titel, Version,
+; JME-Logo, Beschreibung, Copyright, zentrierte Berkeley-Zeilen. Die
 ; Zeichenroutinen addieren ST_ORGX/ST_ORGY, darum werden die
 ; Werte der Haupt-View hier gesichert, auf die Ecke der
 ; Info-View gesetzt und danach wiederhergestellt; auch
@@ -636,7 +646,8 @@ paint_info:
  mov [bp-12],dx
  mov [ST_W],cx
  mov [ST_H],dx
- ; Grauer Grund wie die Dialoge der Oberflaeche, mit Rahmen
+ ; Grauer Grund wie die Dialoge der Oberflaeche (kein Rahmen,
+ ; wie PDF-Betrachter/Kochbuch)
  mov al,COL_GREY
  call set_color
  xor ax,ax
@@ -644,41 +655,56 @@ paint_info:
  mov cx,[bp-10]
  mov dx,[bp-12]
  call fill_rect
- mov al,COL_DGREY
- call set_color
- mov ax,2
- mov bx,2
- mov cx,[bp-10]
- sub cx,4
- mov dx,[bp-12]
- sub dx,4
- call draw_frame
- ; Titel gross und rot, Rest schwarz, alles zentriert
- mov byte [ST_FSIZE],26
- mov byte [ST_TCOL],COL_RED
- mov si,str_backbuch
- mov ax,26
- call .line
- mov byte [ST_FSIZE],14
+ ; Titel, Version, Logo, Beschreibung, Copyright - alles
+ ; mittig, schwarz auf Dialoggrau, Berkeley (PDF-Muster)
  mov byte [ST_TCOL],COL_BLACK
- mov si,str_info_version
- mov ax,66
+ mov byte [ST_FSIZE],18
+ mov si,str_backbuch
+ mov ax,6
  call .line
  mov byte [ST_FSIZE],12
+ mov si,str_info_version
+ mov ax,34
+ call .line
+ ; JME-Logo 72x72 mittig, Oberkante y=56 (logo.inc exakt aus
+ ; dem PDF-Betrachter uebernommen)
+ mov ax,[bp-10]
+ sub ax,72
+ shr ax,1
+ add ax,[ST_ORGX]
+ mov bx,56
+ add bx,[ST_ORGY]
+ mov di,[ST_GSTATE]
+ push ds
+ push cs
+ pop ds
+ mov si,logo_bmp
+ xor cx,cx
+ xor dx,dx
+ KCALL 326                       ; GrDrawBitmap DS:SI an AX,BX
+ pop ds
+ mov byte [ST_FSIZE],10
  mov si,str_info_line1
- mov ax,100
+ mov ax,136
  call .line
  mov si,str_info_line2
- mov ax,120
+ mov ax,150
  call .line
  mov si,str_info_line3
- mov ax,146
+ mov ax,164
  call .line
  mov si,str_info_line4
- mov ax,166
+ mov ax,178
  call .line
+ mov si,str_info_line5
+ mov ax,192
+ call .line
+ mov byte [ST_FSIZE],12
  mov si,str_info_copy
- mov ax,204
+ mov ax,212
+ call .line
+ mov si,str_info_author
+ mov ax,230
  call .line
  ; Haupt-View-Werte wiederherstellen
  mov ax,[bp-2]
@@ -2307,14 +2333,15 @@ draw_all:
  xor ah,ah
  add ax,5
  mov [ST_LH],ax                  ; Zeilenhoehe
- ; Geometrie: Titel oben, Inhalt bis ST_TEXTBOT, unten Status,
- ; Eingabe/Hinweis und Schaltflaechen (wie GeoBibel).
+ ; Geometrie: Titel oben, Inhalt bis ST_TEXTBOT, unten Status
+ ; und Eingabe/Hinweis; die echten Knoepfe sitzen als
+ ; GenTrigger-Leiste unter der View (postbuild.pl).
  mov al,[ST_BODYFS]
  xor ah,ah
  add ax,17
  mov [ST_TEXTY],ax
  mov ax,[ST_H]
- sub ax,98
+ sub ax,58
  mov [ST_TEXTBOT],ax
  mov ax,[ST_TEXTBOT]
  sub ax,[ST_TEXTY]
@@ -3726,7 +3753,8 @@ draw_pick:
  ret
 
 ; ---------------------------------------------------------- Unterer Bereich
-; Statuszeile, Eingabe-/Hinweisfeld, sechs Schaltflaechen
+; Statuszeile und Eingabe-/Hinweisfeld (die Knoepfe sind seit
+; 1.2 echte GenTrigger unter der View, siehe act_bar)
 draw_bottom:
  push bp
  mov bp,sp
@@ -3738,9 +3766,9 @@ draw_bottom:
  call set_color
  xor ax,ax
  mov bx,[ST_H]
- sub bx,98
+ sub bx,58
  mov cx,[ST_W]
- mov dx,98
+ mov dx,58
  call fill_rect
  ; Status
  mov al,[ST_BODYFS]
@@ -3759,7 +3787,7 @@ draw_bottom:
  mov [ST_TCOL],al
  mov word [ST_TX],10
  mov ax,[ST_H]
- sub ax,92
+ sub ax,52
  mov [ST_TY],ax
  mov si,SCR_STATUS
  call text_bufz
@@ -3768,7 +3796,7 @@ draw_bottom:
  mov byte [ST_TCOL],COL_DGREY
  mov word [ST_TX],10
  mov ax,[ST_H]
- sub ax,92
+ sub ax,52
  mov [ST_TY],ax
  mov bx,[ST_MODE]
  xor bh,bh
@@ -3781,7 +3809,7 @@ draw_bottom:
  call set_color
  mov ax,10
  mov bx,[ST_H]
- sub bx,72
+ sub bx,32
  mov cx,[ST_W]
  sub cx,20
  mov dx,26
@@ -3796,19 +3824,19 @@ draw_bottom:
  mov byte [ST_TCOL],COL_DGREY
  mov word [ST_TX],16
  mov ax,[ST_H]
- sub ax,67
+ sub ax,27
  mov [ST_TY],ax
  mov bx,[ST_MODE]
  xor bh,bh
  add bx,bx
  mov si,[cs:field_hints+bx]
  call text_str
- jmp .buttons
+ jmp .done
 .search_field:
  mov byte [ST_TCOL],COL_RED
  mov word [ST_TX],16
  mov ax,[ST_H]
- sub ax,67
+ sub ax,27
  mov [ST_TY],ax
  mov si,str_search_label
  call text_str
@@ -3817,12 +3845,12 @@ draw_bottom:
  call text_bufz
  mov al,'_'
  call text_char
- jmp .buttons
+ jmp .done
 .shop_field:
  mov byte [ST_TCOL],COL_RED
  mov word [ST_TX],16
  mov ax,[ST_H]
- sub ax,67
+ sub ax,27
  mov [ST_TY],ax
  mov si,str_shop_label
  call text_str
@@ -3831,96 +3859,22 @@ draw_bottom:
  call text_bufz
  mov al,'_'
  call text_char
-.buttons:
- mov ax,[ST_W]
- sub ax,50
- mov bx,6
- xor dx,dx
- div bx
- mov [ST_BTNW],ax
- mov word [bp-2],0
-.btn_loop:
- cmp word [bp-2],6
- jae .done
- mov ax,[bp-2]
- mov bx,[ST_BTNW]
- add bx,6
- mul bx
- add ax,10
- mov [bp-4],ax
- ; Beschriftung holen (Rueckfrage ueberschreibt Knopf 0/1)
- call button_label               ; AX=Index in [bp-2] -> SI
- mov [bp-6],si
- ; Fuellung: Rueckfrage-Knoepfe gelb, sonst hellgrau
- mov al,COL_GREY
- cmp byte [ST_CONFIRM],0
- je .fill
- cmp word [bp-2],2
- jae .fill
- mov al,COL_HILITE
-.fill:
- call set_color
- mov ax,[bp-4]
- mov bx,[ST_H]
- sub bx,40
- mov cx,[ST_BTNW]
- mov dx,32
- call fill_rect
- mov al,COL_DGREY
- call set_color
- mov ax,[bp-4]
- mov bx,[ST_H]
- sub bx,40
- mov cx,[ST_BTNW]
- mov dx,32
- call draw_frame
- ; Beschriftung zentriert, Schrift ggf. verkleinern
- mov al,[ST_BODYFS]
- dec al
- cmp al,9
- jae .bfs_ok
- mov al,9
-.bfs_ok:
- mov [ST_FSIZE],al
-.btn_fit:
- mov si,[bp-6]
- call text_width_cs
- mov bx,[ST_BTNW]
- sub bx,6
- cmp ax,bx
- jbe .btn_draw
- cmp byte [ST_FSIZE],8
- jbe .btn_draw
- dec byte [ST_FSIZE]
- jmp .btn_fit
-.btn_draw:
- mov byte [ST_TCOL],COL_BLACK
- mov bx,[ST_BTNW]
- sub bx,ax
- shr bx,1
- add bx,[bp-4]
- mov [ST_TX],bx
- mov ax,[ST_H]
- sub ax,32
- mov [ST_TY],ax
- mov si,[bp-6]
- call text_str
- inc word [bp-2]
- jmp .btn_loop
 .done:
  add sp,12
  pop bp
  ret
 
-; Beschriftung fuer Knopf [bp-2] im aktuellen Modus -> SI
-; (BP-Rahmen von draw_bottom)
+; Beschriftung fuer Knopf AX=0..5 im aktuellen Modus -> SI
+; (Rueckfrage ueberschreibt Knopf 0/1 mit Ja/Nein, Rest leer;
+; Mengen-Knopf in der Zutatenwahl ist dynamisch)
 button_label:
  push bx
+ push ax
  cmp byte [ST_CONFIRM],0
  je .normal
- cmp word [bp-2],0
+ cmp ax,0
  je .yes
- cmp word [bp-2],1
+ cmp ax,1
  je .no
  mov si,str_empty
  jmp .out
@@ -3931,10 +3885,9 @@ button_label:
  mov si,str_btn_no
  jmp .out
 .normal:
- ; Mengen-Knopf in der Zutatenwahl ist dynamisch
  cmp byte [ST_MODE],MODE_PICK
  jne .table
- cmp word [bp-2],3
+ cmp ax,3
  jne .table
  xor bh,bh
  mov bl,[ST_FACTOR]
@@ -3942,17 +3895,19 @@ button_label:
  mov si,[cs:factor_labels+bx]
  jmp .out
 .table:
- xor bh,bh
+ mov bx,ax
+ add bx,bx
+ push bx
  mov bl,[ST_MODE]
+ xor bh,bh
  mov ax,bx
  mov bx,12
  mul bx                          ; Modus * 6 Worte
- mov bx,ax
- mov ax,[bp-2]
- add ax,ax
+ pop bx
  add bx,ax
  mov si,[cs:button_table+bx]
 .out:
+ pop ax
  pop bx
  ret
 
@@ -4425,9 +4380,11 @@ goto_help:
 ;   32h Rezept oeffnen      36h Neues eigenes Rezept
 ;   3Ah Eigenes aendern     3Eh Eigenes loeschen
 ;   46h Einkaufsliste       4Ah Druckdatei schreiben
-;   78h Info ueber Backbuch 8Ah OK im Info-Dialog
-; Info geht immer (auch bei Datenfehler/Rueckfrage), alles
-; andere nur ohne Datenfehler und ohne offene Rueckfrage.
+;   78h Info ueber Backbuch (im Datei-Menue)  8Ah OK im Info
+;   9Ah..AEh die sechs echten Knoepfe der Leiste (act_button)
+; Info geht immer (auch bei Datenfehler/Rueckfrage), Knoepfe
+; auch bei Rueckfrage (Ja/Nein), Menuepunkte nur ohne
+; Datenfehler und ohne offene Rueckfrage.
 ; Im Editor mit ungespeicherten Aenderungen wird keine Aktion
 ; ausgefuehrt, die den Editor verlassen oder das Rezept
 ; loeschen wuerde, sonst gingen Eingaben verloren.
@@ -4438,6 +4395,73 @@ menu_action:
  je .info_ok
  cmp dx,0x78
  je .info_open
+ cmp dx,BTN0
+ jb .menu_items
+ cmp dx,BTN0+28
+ ja .bb_menu
+ ; Echter Knopf der festen Leiste: Index aus dem Chunk.
+ ; Bei Datenfehler geht nur der Hilfe-Knopf (Index 7), bei
+ ; offener Rueckfrage nur Hilfe (Ja/Nein per Eingabe/Esc
+ ; oder Backbuch-Menue).
+ mov ax,dx
+ sub ax,BTN0
+ shr ax,1
+ shr ax,1
+ cmp byte [ST_DATOK],0
+ jne .btn_help_only
+ cmp byte [ST_CONFIRM],0
+ je .btn_go
+.btn_help_only:
+ cmp ax,7
+ jne .done
+.btn_go:
+ call act_bar
+ jmp .redraw
+.bb_menu:
+ ; Backbuch-Menue (Chunks C8h..F8h): modus-spezifische
+ ; Aktionen, die frueher auf den gezeichneten Knoepfen lagen.
+ cmp dx,0xc8
+ jb .menu_items
+ cmp dx,0xf8
+ ja .menu_items
+ cmp dx,0xf4
+ je .confirm_yes_menu
+ cmp dx,0xf8
+ je .confirm_no_menu
+ cmp byte [ST_DATOK],0
+ jne .done
+ cmp byte [ST_CONFIRM],0
+ jne .done
+ ; Chunk -> (Modus, act_button-Index) ueber Tabelle
+ mov bx,dx
+ sub bx,0xc8
+ shr bx,1
+ shr bx,1                       ; Eintrag 0..10
+ add bx,bx
+ mov ax,[cs:bb_menu_table+bx]    ; AL=Modus, AH=Index
+ cmp al,[ST_MODE]
+ jne .wrong_mode
+ mov al,ah
+ xor ah,ah
+ call act_button
+ jmp .redraw
+.wrong_mode:
+ mov si,str_menu_wrong
+ call set_error
+ jmp .redraw
+.confirm_yes_menu:
+ cmp byte [ST_CONFIRM],0
+ je .wrong_mode
+ xor ax,ax
+ call act_button                 ; Rueckfrage: Ja
+ jmp .redraw
+.confirm_no_menu:
+ cmp byte [ST_CONFIRM],0
+ je .wrong_mode
+ mov ax,1
+ call act_button                 ; Rueckfrage: Nein
+ jmp .redraw
+.menu_items:
  cmp byte [ST_DATOK],0
  jne .done                       ; Datenfehler: nur Info/Hilfe
  cmp byte [ST_CONFIRM],0
@@ -5589,35 +5613,11 @@ start_select:
  push bx
  push cx
  push dx
- ; Schaltflaechenleiste unten?
- mov ax,[ST_H]
- sub ax,40
- cmp dx,ax
- jb .not_buttons
- mov ax,[ST_H]
- sub ax,8
- cmp dx,ax
+ ; Unter dem Inhalt (Status/Eingabefeld) kein Klickziel; die
+ ; echten Knoepfe sitzen als Objekte unter der View und
+ ; melden sich per menu_action.
+ cmp dx,[ST_TEXTBOT]
  ja .done_pop
- mov ax,[ST_W]
- sub ax,50
- mov bx,6
- push dx
- xor dx,dx
- div bx
- pop dx
- mov [ST_BTNW],ax
- mov ax,cx
- sub ax,10
- jc .done_pop
- mov bx,[ST_BTNW]
- add bx,6
- xor dx,dx
- div bx                          ; AX = Knopfindex
- cmp ax,6
- jae .done_pop
- call act_button
- jmp .redraw_pop
-.not_buttons:
  ; Inhalt: je nach Modus
  cmp byte [ST_MODE],MODE_LIST
  je .list_click
@@ -5767,6 +5767,104 @@ start_select:
  pop bx
 .done:
  retf
+
+; Backbuch-Menue: Modus und act_button-Index je Eintrag
+; (Uebernehmen/Alle/Keine/Menge, Aufraeumen/Leeren,
+; Speichern/Kategorie/Weiter/Feld leeren/Abbrechen)
+bb_menu_table:
+ db MODE_PICK,0, MODE_PICK,1, MODE_PICK,2, MODE_PICK,3
+ db MODE_SHOP,2, MODE_SHOP,3
+ db MODE_EDIT,0, MODE_EDIT,1, MODE_EDIT,2, MODE_EDIT,3, MODE_EDIT,4
+
+; Feste Knopfleiste AX=0..7: Zurueck, Oeffnen, Zutaten,
+; Einkauf, Neu, Aendern, Loeschen, Hilfe. Bedeutung je Modus
+; wie unten; alles andere steht im Backbuch-Menue/Tastatur.
+act_bar:
+ cmp ax,7
+ je goto_help
+ cmp ax,0
+ je .back
+ cmp ax,1
+ je .open
+ cmp ax,2
+ je .ing
+ cmp ax,3
+ je .shop
+ cmp ax,4
+ je .new
+ cmp ax,5
+ je .edit
+ ; Loeschen: Liste/Rezept eigenes loeschen (Rueckfrage),
+ ; Einkauf Eintrag loeschen, Editor Feld leeren
+ cmp byte [ST_MODE],MODE_LIST
+ je ask_delete_own
+ cmp byte [ST_MODE],MODE_RECIPE
+ je .del_recipe
+ cmp byte [ST_MODE],MODE_SHOP
+ je shop_delete_selected
+ cmp byte [ST_MODE],MODE_EDIT
+ je edit_clear_field
+ jmp .wrong
+.del_recipe:
+ call select_current
+ jc .wrong
+ jmp ask_delete_own
+.back:
+ cmp byte [ST_MODE],MODE_PICK
+ je .back_recipe
+ cmp byte [ST_MODE],MODE_EDIT
+ je edit_cancel
+ cmp byte [ST_MODE],MODE_LIST
+ je .wrong
+ mov byte [ST_MODE],MODE_LIST
+ call status_clear
+ ret
+.back_recipe:
+ mov byte [ST_MODE],MODE_RECIPE
+ ret
+.open:
+ cmp byte [ST_MODE],MODE_LIST
+ je open_selected
+ jmp .wrong
+.ing:
+ cmp byte [ST_MODE],MODE_RECIPE
+ je .ing_pick
+ cmp byte [ST_MODE],MODE_PICK
+ je pick_takeover
+ cmp byte [ST_MODE],MODE_LIST
+ jne .wrong
+ call open_selected              ; erst oeffnen, dann Zutaten
+ cmp byte [ST_MODE],MODE_RECIPE
+ jne .done_bar
+.ing_pick:
+ call build_pick
+ mov byte [ST_MODE],MODE_PICK
+.done_bar:
+ ret
+.shop:
+ cmp byte [ST_MODE],MODE_EDIT
+ je .wrong
+ mov byte [ST_MODE],MODE_SHOP
+ call status_clear
+ ret
+.new:
+ cmp byte [ST_MODE],MODE_EDIT
+ je .wrong
+ jmp edit_new
+.edit:
+ cmp byte [ST_MODE],MODE_LIST
+ je edit_selected
+ cmp byte [ST_MODE],MODE_RECIPE
+ je edit_current
+ cmp byte [ST_MODE],MODE_EDIT
+ je .edit_cat
+ jmp .wrong
+.edit_cat:
+ mov ax,1
+ jmp act_button                  ; Editor: Kategorie weiter
+.wrong:
+ mov si,str_menu_wrong
+ jmp set_error
 
 ; Schaltflaeche AX=0..5, Bedeutung je Modus (siehe button_table)
 act_button:
@@ -9147,6 +9245,7 @@ delete_selected_own:
 
 ; ---------------------------------------------------------------- Daten
 %include "strings.inc"
+%include "logo.inc"
 %include "rezepte.inc"
 
 G1_FINISH
