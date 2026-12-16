@@ -1,7 +1,7 @@
-# Testanleitung Backbuch 1.2
+# Testanleitung Backbuch 1.3
 
 Bitte auf deinem System mit GeoWorks 1.2.8 deutsch prüfen.
-Datei: `backbuch.geo` (62.228 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
+Datei: `backbuch.geo` (62.244 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
 kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 
 ## Grundlegendes
@@ -66,8 +66,11 @@ kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 Bitte kurz melden, was geht und was nicht (gern mit Screenshot).
 Erst nach deiner Bestätigung lade ich etwas auf GitHub hoch.
 
-Neu in 1.2 bitte besonders prüfen: Datei-Menü enthält „Info über
-Backbuch“ vor Verlassen; Infobox zeigt Logo, Version 1.2 und
+Neu in 1.3 bitte besonders prüfen: Ist die Inhaltsschrift jetzt
+angenehm (Kategorien, Liste, Rezept, Einkauf, Editor, Hilfe,
+Suche eine Stufe kleiner, mehr Zeilen sichtbar)? Infobox ist
+unverändert, nur Version 1.3. Seit 1.2: Datei-Menü enthält „Info
+über Backbuch“ vor Verlassen; Infobox zeigt Logo, Version 1.3 und
 Copyright und schließt mit Esc und mit OK. Die Knopfleiste unten
 besteht aus echten Knöpfen im UI-Stil (Zurück, Öffnen, Zutaten,
 Einkauf, Neu, Ändern, Löschen, Hilfe); modus-spezifische

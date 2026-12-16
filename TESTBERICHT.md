@@ -206,3 +206,47 @@ Datei-Menü, alle Knöpfe als echte PC/GEOS-Knöpfe.
   Maximieren/kleines Fenster, Umlaut-Tastatur, echter Ausdruck
   und Farben/UI-Stil bleiben Johannes' Retest. Nichts hochgeladen;
   GitHub-Update (gegenüber 1.1 Head `d8e4522`) ist vorbereitet.
+
+## Version 1.3 (16.12.2026)
+
+Johannes bestätigte 1.2 auf seinem System, meldete aber: „die
+Schrift ist etwas zu groß“. Die Infobox lobte er („das
+info-Menü ist super!“) – sie bleibt unverändert, nur die
+Versionsnummer ist angepasst. Keine Funktionsänderung.
+
+- Inhaltsschrift (Berkeley 0202h) eine Stufe kleiner:
+  10/11/12/14 statt 11/12/14/15 Punkt je Fensterbreite
+  (<360 / 360–519 / 520–899 / ≥900). Bei Johannes' Fenstergröße
+  und im Startfenster 14 → 12, maximiert 15 → 14. Titel
+  (BODY+5), Rezepttitel (BODY+4) und Zwischenköpfe (BODY+1)
+  schrumpfen relativ mit. Hilfe: Text 12 → 11, Überschrift
+  14 → 12, Titel 18 → 16. Menü-/Knopftexte sind Systemschrift
+  des UI-Stils und unverändert; Infobox fest 18/12/10/12 wie 1.2.
+- Layout rechnet aus BODYFS (Zeilenhöhe BODY+5, sichtbare
+  Zeilen, Umbruch, Klickziele, Dokumentgröße). Zwei
+  Halbzeilen-Fehler behoben, die mit kleinerer Schrift sichtbar
+  wurden: Inhaltsunterkante aufs Zeilenraster gezogen und
+  Reservezeile im Rezept nur bei gebrochener Scrollposition.
+- `fertig/backbuch.geo` 62.244 Byte, Token `G1BB`, SHA256
+  `b7d63298366f97c127600933a30a9ae80a7632b71983777a7f21722cc3a504ff`,
+  hashgleich Basebox-getestet und im ZIP. Nach `GEOWORKS\WORLD`
+  über 1.2 kopieren, Daten in `DOCUMENT\BACKBUCH` bleiben.
+- Host-Tests: 709 Prüfungen bestanden (inkl. Schriftskala,
+  Hilfe-Größen, Infobox unverändert, Version 1.3).
+- Basebox GeoWorks 1.2.8 deutsch, eigene Testkopie: Start per
+  Icon, Übersicht (12 statt 11 Rezepte sichtbar), Suche „kaese“
+  findet Käsekuchen/Käse-Sahne-Torte, Esc leert, Rezept öffnen,
+  Bild ab/auf, Zutatenwahl, Einkaufsliste, Editor „Neu“, Hilfe
+  im Systemfenster, Datei-Menü mit Info, Infobox „Version 1.3“
+  mit Logo und Esc, maximiert (24 Rezepte sichtbar), Verlassen
+  per F3. Vorschau neu: Übersicht, Rezept, Einkaufsliste,
+  Editor, maximiert, Datei-Menü, Hilfe, Info.
+- Grenzen: „*“ ließ sich in Basebox wegen Tastaturlayout nicht
+  tippen (auf Johannes' System in 1.2 als „Keine Treffer“
+  belegt, Suchlogik unverändert); Fenster kleiner ziehen war
+  in Basebox nicht zuverlässig greifbar (Normalfenster und
+  maximiert geprüft); F1 weiterhin wirkungslos in Basebox.
+  Schriftgröße, F1, kleines Fenster, Umlaut-Tastatur, Ausdruck
+  und Farben/UI-Stil bleiben Johannes' Retest. Nichts
+  hochgeladen; GitHub-Update gegenüber 1.2 Head `fad81bc`
+  ist vorbereitet (Manifest).

@@ -1,4 +1,4 @@
-# Backbuch 1.2 für GeoWorks 1
+# Backbuch 1.3 für GeoWorks 1
 
 Ein deutsches Backbuch für GeoWorks 1.2.8: 42 eingebaute Rezepte,
 Einkaufsliste mit Druckdatei und eigene Rezepte in einer mitwachsenden
@@ -6,13 +6,13 @@ Datendatei. Alle Texte in der Systemschrift Berkeley (Font-ID 0202h).
 
 ## Auslieferungsdatei
 
-- `fertig/backbuch.geo` — **62.228 Byte**, Token `G1BB`, Langname „Backbuch“
-- SHA256: `96a473baf24ca650f6d1d9730c2b446ead6263a31382ee7b9b721a83bea69d5f`
+- `fertig/backbuch.geo` — **62.244 Byte**, Token `G1BB`, Langname „Backbuch“
+- SHA256: `b7d63298366f97c127600933a30a9ae80a7632b71983777a7f21722cc3a504ff`
 
 ## Installation
 
 1. `backbuch.geo` in den Ordner `GEOWORKS\WORLD` kopieren und eine
-   vorhandene 1.0/1.1 damit ersetzen (unter DOS `BACKBUCH.GEO`).
+   vorhandene 1.0/1.1/1.2 damit ersetzen (unter DOS `BACKBUCH.GEO`).
    Vorhandene `BACKBUCH.DAT`/`EINKAUF.DAT` in
    `GEOWORKS\DOCUMENT\BACKBUCH` bleiben erhalten und werden weiter
    benutzt. Eine separate Hilfedatei gibt es nicht zu kopieren:
@@ -102,7 +102,7 @@ bis zum Abkühlen und Fertigstellen.
   in GeoWorks 1 nicht belegt je Modus wechseln lassen
   (Kochbuch-1.2-Muster). Hilfe: Hilfe zum Backbuch.
 - **Info:** Infobox wie bei Johannes' anderen GeoWorks-1-Programmen
-  (PDF-Betrachter-Muster): Titel, „Version 1.2 für GeoWorks
+  (PDF-Betrachter-Muster): Titel, „Version 1.3 für GeoWorks
   Ensemble 1.*“, JME-Logo, Beschreibung, „2026 © by Möllerjaner /
   Johannes Möller, Syhra“, mit Esc oder OK-Knopf zu schließen.
 - **Rollbalken:** Echte GenView-Bildlaufleisten rechts und unten in
@@ -139,20 +139,24 @@ bis zum Abkühlen und Fertigstellen.
   Rollbalken) in Ressource 3; `tools/help_de.txt` ist der Hilfetext,
   `tools/gen_helptext.py` erzeugt daraus die Text-Chunks
 - Bau: `sh build.sh` (SDK `../pcgeos-1-sdk-v2`, danach Postbuild)
-- Host-Tests: `python3 tests/test_backbuch.py` (697 Prüfungen)
+- Host-Tests: `python3 tests/test_backbuch.py` (709 Prüfungen)
 
 ## Stand
 
-Version 1.2 ist in Basebox mit GeoWorks 1.2.8 deutsch geprüft
-(siehe `TESTBERICHT.md`). Johannes hat 1.1 auf seinem System
-bestätigt („wunderbar, es läuft“) und den 1.2-Umbau wie im neuen
-Kochbuch beauftragt: Infobox mit Logo und Esc im Datei-Menü,
-alle Knöpfe als echte PC/GEOS-Knöpfe. 1.1 liegt im öffentlichen
-GitHub-Repository `geoworks-1-backbuch` (33 Dateien, Head
-`d8e4522`); das 1.2-Update ist vorbereitet, der Upload erfolgt
-durch den Haupt-Agenten. Sein Retest der 1.2 (u. a. F1,
-maximiert/klein, Umlaut-Tastatur, echter Ausdruck,
-Farben/UI-Stil) steht aus.
+Version 1.3 ist in Basebox mit GeoWorks 1.2.8 deutsch geprüft
+(siehe `TESTBERICHT.md`). Neu in 1.3: Die Inhaltsschrift
+(Kategorien, Rezeptliste und -text, Einkaufsliste, Editor,
+Hilfe, Suche) ist eine Stufe kleiner als in 1.2
+(Berkeley 10/11/12/14 statt 11/12/14/15 Punkt je Fensterbreite),
+weil Johannes sie etwas zu groß fand; dadurch sind mehr Zeilen
+sichtbar. Die Infobox ist unverändert (Johannes: „das
+info-Menü ist super!“), nur die Versionsnummer ist angepasst.
+Johannes hat 1.1 und 1.2 auf seinem System bestätigt. 1.2 liegt
+im öffentlichen GitHub-Repository `geoworks-1-backbuch`
+(34 Dateien, Head `fad81bc`); das 1.3-Update ist vorbereitet,
+der Upload erfolgt durch den Haupt-Agenten. Sein Retest der
+1.3 (Schriftgröße, u. a. F1, maximiert/klein, Umlaut-Tastatur,
+echter Ausdruck, Farben/UI-Stil) steht aus.
 
 ## Vorschau
 

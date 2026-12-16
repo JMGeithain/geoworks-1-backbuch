@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: MIT
-; Backbuch 1.2 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
+; Backbuch 1.3 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
 ; Rezeptbuch mit 42 eingebauten Rezepten (Kuchen, Torten, Plaetzchen,
 ; Kekse, Pfefferkuchen, Muffins/Blechkuchen, Brot/Broetchen),
 ; Einkaufsliste mit Druckdatei und eigenen Rezepten, die in einer
@@ -48,6 +48,8 @@
 ;   wechsel per MSG_GEN_USE_VIS_MONIKER in GeoWorks 1 nicht
 ;   belegt moeglich ist (Kochbuch 1.2 in Basebox geprueft);
 ;   modus-spezifische Aktionen stehen im Backbuch-Menue.
+;   Version 1.3: Inhaltsschrift eine Stufe kleiner (Johannes:
+;   "die Schrift ist etwas zu gross"), Infobox unveraendert.
 ; - Kein Poll-Tick: Neuzeichnung nur bei Expose und Bedienung,
 ;   daher kein Flackern. Tastatur-Entprellung wie GeoBibel:
 ;   Loslassen ueber DL Bit0 ignorieren, Funktionstasten 0,35 s,
@@ -386,8 +388,8 @@ redraw_full:
 init_state:
  mov byte [ST_MODE],MODE_LIST
  mov byte [ST_CATF],0
- mov byte [ST_BODYFS],12
- mov byte [ST_FSIZE],12
+ mov byte [ST_BODYFS],11
+ mov byte [ST_FSIZE],11
  mov word [ST_W],640
  mov word [ST_H],460
  mov byte [ST_DATOK],0
@@ -2310,17 +2312,27 @@ draw_all:
 .fallback_h:
  mov word [ST_H],460
 .height_ok:
- ; Punktgroesse nach Fensterbreite (wie GeoBibel)
- mov byte [ST_BODYFS],11
- cmp word [ST_W],400
+ ; Punktgroesse nach Fensterbreite: seit 1.3 eine Stufe
+ ; kleiner als 1.2 (11/12/14/15 -> 10/11/12/14), weil
+ ; Johannes die Schrift etwas zu gross fand. Alle Layout-
+ ; Masse (Zeilenhoehe LH=BODY+5, Titelzone, sichtbare
+ ; Zeilen ROWS, Umbruch, Klickziele) rechnen aus BODYFS,
+ ; darum passen sich Liste/Rezept/Einkauf/Editor/Suche
+ ; automatisch an und es sind mehr Zeilen sichtbar.
+ ; Titel = BODY+5, Rezepttitel = BODY+4, Zwischenkopf
+ ; = BODY+1 bleiben relativ groesser. Menue-/Knopftexte
+ ; sind Systemschrift des UI-Stils und bleiben unveraendert,
+ ; die gelobte Infobox behaelt ihre festen Groessen.
+ mov byte [ST_BODYFS],10
+ cmp word [ST_W],360
  jb .fs_done
- mov byte [ST_BODYFS],12
+ mov byte [ST_BODYFS],11
  cmp word [ST_W],520
  jb .fs_done
- mov byte [ST_BODYFS],14
- cmp word [ST_W],760
+ mov byte [ST_BODYFS],12
+ cmp word [ST_W],900
  jb .fs_done
- mov byte [ST_BODYFS],15
+ mov byte [ST_BODYFS],14
 .fs_done:
  cmp word [ST_H],300
  jae .fs_ok
@@ -2348,6 +2360,12 @@ draw_all:
  xor dx,dx
  div word [ST_LH]
  mov [ST_ROWS],ax                ; sichtbare Listenzeilen
+ ; Inhaltsunterkante auf Zeilenraster ziehen, damit die
+ ; Reservezeile nicht halb unter der Hinweiszeile hervorragt
+ ; (seit 1.3 mit kleinerer Schrift sonst sichtbar).
+ mul word [ST_LH]
+ add ax,[ST_TEXTY]
+ mov [ST_TEXTBOT],ax
  ; Origin-Wechsel merken (erst hier, nach der Geometrie:
  ; vorher wuerde der Check AX zerstoeren, aus dem ST_W
  ; gerechnet wird). view_exposed zeichnet dann nach dem
@@ -3204,8 +3222,19 @@ emit_line:
  add ax,[bp-2]
  mov [ST_WV_Y],ax
  mov ax,[ST_PAGELINES]
- inc ax                          ; eine Zeile Reserve fuer FRAC,
-                                 ; die Ueberlagerungen decken sie ab
+ ; Reservezeile nur bei gebrochener Scrollposition (FRAC>0):
+ ; bei FRAC=0 ragte sie sonst halb unter der Hinweiszeile
+ ; hervor (seit 1.3 mit kleinerer Schrift sichtbar).
+ push bx
+ push ax
+ mov bx,BS_FRAC
+ call state_read
+ test ax,ax
+ pop ax
+ pop bx
+ jz .no_reserve
+ inc ax
+.no_reserve:
  sub ax,bx
  jnc .max_pos
  xor ax,ax
@@ -3765,10 +3794,10 @@ draw_bottom:
  mov al,COL_WHITE
  call set_color
  xor ax,ax
- mov bx,[ST_H]
- sub bx,58
+ mov bx,[ST_TEXTBOT]             ; ab Zeilenraster-Unterkante
  mov cx,[ST_W]
- mov dx,58
+ mov dx,[ST_H]
+ sub dx,bx
  call fill_rect
  ; Status
  mov al,[ST_BODYFS]

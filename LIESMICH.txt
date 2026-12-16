@@ -1,9 +1,9 @@
-BACKBUCH 1.2 FUER GEOWORKS 1
+BACKBUCH 1.3 FUER GEOWORKS 1
 ============================
 
 INSTALLATION
 ------------
-1. Die Datei backbuch.geo (62.228 Byte) in den Ordner GEOWORKS\WORLD
+1. Die Datei backbuch.geo (62.244 Byte) in den Ordner GEOWORKS\WORLD
    kopieren. Unter DOS heisst sie BACKBUCH.GEO.
 2. Im GeoManager den Ordner WORLD oeffnen und das Backbuch-Icon
    (aufgeschlagenes Buch mit Torte) doppelt anklicken.
@@ -44,15 +44,16 @@ EINKAUF.TXT    in GEOWORKS\DOCUMENT\BACKBUCH Druckdatei
 
 STAND
 -----
-In Basebox mit GeoWorks 1.2.8 deutsch geprueft, noch nicht auf
-Johannes' System bestaetigt, nichts hochgeladen. Testschritte stehen
-in TESTANLEITUNG.md, Einzelheiten in README.md und TESTBERICHT.md.
+In Basebox mit GeoWorks 1.2.8 deutsch geprueft. 1.2 lief auf
+Johannes' System. Testschritte stehen in TESTANLEITUNG.md,
+Einzelheiten in README.md und TESTBERICHT.md.
 
-Neu in 1.2: Infobox wie bei Johannes' anderen GeoWorks-1-Programmen
-(Logo, Version 1.2, Esc oder OK schliesst) im Datei-Menue, alle
-Knoepfe als echte PC/GEOS-Knoepfe (Leiste Zurueck/Oeffnen/Zutaten/
-Einkauf/Neu/Aendern/Loeschen/Hilfe), modus-spezifische Aktionen im
-Backbuch-Menue. Keine separate Hilfedatei kopieren.
+Neu in 1.3: Inhaltsschrift eine Stufe kleiner (Kategorien, Liste,
+Rezept, Einkauf, Editor, Hilfe, Suche), mehr Zeilen sichtbar.
+Infobox unveraendert, nur Version 1.3. Seit 1.2: Infobox mit Logo
+(Esc oder OK schliesst) im Datei-Menue, alle Knoepfe als echte
+PC/GEOS-Knoepfe, modus-spezifische Aktionen im Backbuch-Menue.
+Keine separate Hilfedatei kopieren.
 BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
 DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
 Basebox nichts aus - bitte auf dem eigenen System pruefen.
