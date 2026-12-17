@@ -1,4 +1,4 @@
-# Backbuch 1.3 für GeoWorks 1
+# Backbuch 1.4 für GeoWorks 1
 
 Ein deutsches Backbuch für GeoWorks 1.2.8: 42 eingebaute Rezepte,
 Einkaufsliste mit Druckdatei und eigene Rezepte in einer mitwachsenden
@@ -6,13 +6,13 @@ Datendatei. Alle Texte in der Systemschrift Berkeley (Font-ID 0202h).
 
 ## Auslieferungsdatei
 
-- `fertig/backbuch.geo` — **62.244 Byte**, Token `G1BB`, Langname „Backbuch“
-- SHA256: `b7d63298366f97c127600933a30a9ae80a7632b71983777a7f21722cc3a504ff`
+- `fertig/backbuch.geo` — **62.536 Byte**, Token `G1BB`, Langname „Backbuch“
+- SHA256: `1e30281f8d5db8b578f2ce784107d51161eec3879351fe0b2d2a81b723a8a56a`
 
 ## Installation
 
 1. `backbuch.geo` in den Ordner `GEOWORKS\WORLD` kopieren und eine
-   vorhandene 1.0/1.1/1.2 damit ersetzen (unter DOS `BACKBUCH.GEO`).
+   vorhandene 1.0/1.1/1.2/1.3 damit ersetzen (unter DOS `BACKBUCH.GEO`).
    Vorhandene `BACKBUCH.DAT`/`EINKAUF.DAT` in
    `GEOWORKS\DOCUMENT\BACKBUCH` bleiben erhalten und werden weiter
    benutzt. Eine separate Hilfedatei gibt es nicht zu kopieren:
@@ -102,7 +102,7 @@ bis zum Abkühlen und Fertigstellen.
   in GeoWorks 1 nicht belegt je Modus wechseln lassen
   (Kochbuch-1.2-Muster). Hilfe: Hilfe zum Backbuch.
 - **Info:** Infobox wie bei Johannes' anderen GeoWorks-1-Programmen
-  (PDF-Betrachter-Muster): Titel, „Version 1.3 für GeoWorks
+  (PDF-Betrachter-Muster): Titel, „Version 1.4 für GeoWorks
   Ensemble 1.*“, JME-Logo, Beschreibung, „2026 © by Möllerjaner /
   Johannes Möller, Syhra“, mit Esc oder OK-Knopf zu schließen.
 - **Rollbalken:** Echte GenView-Bildlaufleisten rechts und unten in
@@ -139,24 +139,58 @@ bis zum Abkühlen und Fertigstellen.
   Rollbalken) in Ressource 3; `tools/help_de.txt` ist der Hilfetext,
   `tools/gen_helptext.py` erzeugt daraus die Text-Chunks
 - Bau: `sh build.sh` (SDK `../pcgeos-1-sdk-v2`, danach Postbuild)
-- Host-Tests: `python3 tests/test_backbuch.py` (709 Prüfungen)
+- Host-Tests: `python3 tests/test_backbuch.py` (815 Prüfungen)
 
 ## Stand
 
-Version 1.3 ist in Basebox mit GeoWorks 1.2.8 deutsch geprüft
-(siehe `TESTBERICHT.md`). Neu in 1.3: Die Inhaltsschrift
-(Kategorien, Rezeptliste und -text, Einkaufsliste, Editor,
-Hilfe, Suche) ist eine Stufe kleiner als in 1.2
-(Berkeley 10/11/12/14 statt 11/12/14/15 Punkt je Fensterbreite),
-weil Johannes sie etwas zu groß fand; dadurch sind mehr Zeilen
-sichtbar. Die Infobox ist unverändert (Johannes: „das
-info-Menü ist super!“), nur die Versionsnummer ist angepasst.
-Johannes hat 1.1 und 1.2 auf seinem System bestätigt. 1.2 liegt
-im öffentlichen GitHub-Repository `geoworks-1-backbuch`
-(34 Dateien, Head `fad81bc`); das 1.3-Update ist vorbereitet,
-der Upload erfolgt durch den Haupt-Agenten. Sein Retest der
-1.3 (Schriftgröße, u. a. F1, maximiert/klein, Umlaut-Tastatur,
-echter Ausdruck, Farben/UI-Stil) steht aus.
+Version 1.4 ist in Basebox mit GeoWorks 1.2.8 deutsch geprüft
+(siehe `TESTBERICHT.md`). Johannes bestätigte 1.3 auf seinem
+System (Schriftgröße passt), meldete aber: „Allerdings beim
+Start geht sie noch übereinander“ — „Muffins & Blechkuchen“
+ragte über die senkrechte Trennlinie in die Rezeptspalte und
+bei „Eigene (0)“ überlappten Klammern/Ziffer. Ursache: Die
+Kategoriespalte war fest 30 % der Fensterbreite (min. 120,
+max. 220) und die Berkeley-Breite wurde unterschätzt
+(geschätzt 151 statt ca. 183 bei 12 Punkt), und „Eigene (n)“
+wurde stückweise mit geschätzten Cursorvorschüben gezeichnet.
+Neu in 1.4, ohne Funktionsänderung und ohne Schriftgrößen-
+änderung (weiter Berkeley 10/11/12/14): Die Spaltenbreite
+wird aus der kalibrierten echten Breite der längsten
+Kategorie bei aktueller Schrift abgeleitet (Mindestbreite
+171/186/201/233 je BODYFS 10/11/12/14, Text endet 16
+Einheiten vor der Trennlinie; Auswahlbalken, weiße
+Überlagerung, Trennlinie, Rezeptspalte und Mausgrenze
+rechnen alle aus demselben Maß). „Eigene (n)“ wird als eine
+Zeile zusammengesetzt und in einem Zug gezeichnet, für 0,
+ein- und zweistellig (40) geprüft. Nur in einem extrem
+schmalen Fenster (Ansichtsbreite unter ca. 261), in dem die
+Spalte geometrisch nicht mehr passt, wird die längste
+Beschriftung sauber vor der Trennlinie gekürzt statt zu
+überlagern; Start-, Normal- und Maximalfenster passen
+vollständig. Ergänzung vor dem Upload (ebenfalls 1.4): Alle
+mehrteilig gezeichneten Texte wurden auditiert. Die
+Zeichen-Primitive (`text_str`/`text_buf`/`text_char`) rücken
+den Cursor jetzt um die kalibrierte echte Breite vor statt
+um die Schätzung (betrifft u. a. Kästchen+Text in Einkauf/
+Zutatenwahl, „Suche: “+Text+Cursor, „Neu: “+Cursor,
+„Für: “+Titel, „< Kategorie >“, Feldtext+Cursor,
+Titel+„(eigen)“, Kategorie+„(eigen)“); Status- und
+Rückfragetexte waren schon einteilig zusammengesetzt. Die
+Editor-Zeichenzähler „(n/max)“ werden wie „Eigene (n)“ als
+eine Zeile in SCR_LINE zusammengesetzt und in einem Zug
+gezeichnet, weil Ziffern und „/“ in Berkeley echt breiter
+sind als selbst die kalibrierte Einzelzeichen-Schätzung.
+Auch Breitenvergleiche (Titelzeile rechts, Rezepttitel,
+Kürzungen in Zutatenwahl/Editor) und die Umbruch-
+Kapazität rechnen kalibriert. Die Infobox ist unverändert,
+nur Version 1.4.
+1.3 liegt im öffentlichen GitHub-Repository
+`geoworks-1-backbuch` (34 Dateien, Head `d53b6f7`); das
+1.4-Update ist vorbereitet, der Upload erfolgt durch den
+Haupt-Agenten. Johannes' Retest der 1.4 (Startansicht und Editor-Zähler
+ohne Überlagerung, maximiert/klein, F1, Ausdruck,
+Farben/UI-Stil)
+steht aus.
 
 ## Vorschau
 

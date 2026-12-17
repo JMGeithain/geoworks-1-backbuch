@@ -250,3 +250,166 @@ Versionsnummer ist angepasst. Keine Funktionsänderung.
   und Farben/UI-Stil bleiben Johannes' Retest. Nichts
   hochgeladen; GitHub-Update gegenüber 1.2 Head `fad81bc`
   ist vorbereitet (Manifest).
+
+## Version 1.4 (17.12.2026)
+
+Johannes bestätigte 1.3 auf seinem System (Schrift passt),
+meldete aber: „Allerdings beim Start geht sie noch
+übereinander.“ Sichtbar ragte „Muffins & Blechkuchen“ über
+die senkrechte Trennlinie in die Rezeptspalte, und bei
+„Eigene (0)“ überlappten Klammern/Ziffer. Keine
+Funktionsänderung, keine Schriftgrößenänderung (weiter
+Berkeley 10/11/12/14), Infobox unverändert außer Version 1.4,
+Datenformate unverändert kompatibel.
+
+Ursache (im Code verifiziert): `draw_list` setzte die
+Kategoriespalte fest auf 30 % der Fensterbreite (min. 120,
+max. 220), Kategorien bei x=14, Trennlinie CATW+12, Rezepte
+CATW+18, Auswahlbalken x=8 Breite CATW, kein Clipping. Bei
+Fensterbreite knapp über 520 (BODYFS 12) war CATW nur 156,
+Trennlinie bei 168, die echte Berkeley-Breite von „Muffins &
+Blechkuchen“ aber ca. 183 (Johannes-Screenshot), während
+`text_width_cs` (Prozenttabellen + 25 % Korrektur) nur ca.
+151 schätzt. „Eigene (n)“ wurde als `text_str` plus einzelne
+`text_char`/`text_num` mit diesen zu kleinen Schätzvorschüben
+gezeichnet, daher die überlappenden Klammern. Die
+Erstzeichnung war nicht die Ursache: `draw_all` liest die
+echten WinBounds und setzt BODYFS vor `draw_list`.
+
+Korrektur: Mindest-CATW wird bei aktueller BODYFS aus der
+kalibrierten echten Breite der längsten Kategorie
+(`cat_filter_6`) abgeleitet: Schätzbreite × 183/151
+(`calib_width`) + 18. Mindestbreiten je BODYFS:
+10 → 171, 11 → 186, 12 → 201, 13 → 218, 14 → 233; der Text
+(x=14) endet damit 16 Einheiten vor der Trennlinie
+(CATW+12) und mit 12 Luft im Auswahlbalken (x=8, Breite
+CATW). Weiße Überlagerung (bis CATW+18), Rezept-x (CATW+18)
+und Mausgrenze (`start_select`: CATW+12) rechnen alle aus
+ST_CATW und bleiben konsistent. „Eigene (n)“ wird komplett
+in SCR_LINE zusammengesetzt (dort in `draw_list` frei, die
+Rezepte nutzen SCR_IDS) und mit einem einzigen GrDrawText
+(`text_bufz`) gezeichnet. Nur bei extrem schmalem Fenster
+wird CATW auf W−90 gedeckelt (Rezeptspalte behält Platz)
+und `draw_cat_label` kürzt die Beschriftung sauber vor der
+Trennlinie statt zu überlagern; das greift erst unter ca.
+261 Ansichtsbreite (BODYFS 10), Start-/Normal-/Maximalfenster
+passen vollständig.
+
+Ergänzung vor dem Upload (ebenfalls 1.4): Im ersten
+1.4-Testbericht fiel auf, dass die Editor-Zeichenzähler
+(z. B. „(0/63)“) noch dieselbe Schätzvorschub-Überlappung
+zeigten. Daraufhin wurden alle mehrteilig gezeichneten
+Texte im ganzen Programm auditiert. Kernursache: Die
+Zeichen-Primitive `text_str`, `text_buf` und `text_char`
+rückten `ST_TX` nur um die geschätzte Breite vor
+(Prozenttabellen + 25 %), die Berkeley um den Faktor
+183/151 unterschätzt; jeder folgende Textteil auf
+derselben Zeile überlappte. Korrektur je Fundstelle:
+(1) Alle drei Primitive rechnen den Cursorvorschub jetzt
+mit `calib_width` (betrifft Editor-Kategorie
+„< Kategorie >“, Feldtext+Cursor „_“, „Suche: “+Suchtext+
+Cursor, „Neu: “+Eingabetext+Cursor, Kästchen+Text in
+Einkaufsliste und Zutatenwahl, „Für: “+Rezepttitel,
+Listentitel+„(eigen)“, Kategorie+„(eigen)“ in der
+Rezeptansicht). (2) Die Editor-Zähler „(n/max)“ werden
+zusätzlich einteilig in SCR_LINE zusammengesetzt
+(`buf_num`) und mit einem GrDrawText gezeichnet, weil
+Ziffern und „/“ in Berkeley echt breiter sind als selbst
+die kalibrierte Einzelzeichen-Schätzung (in Basebox
+zuerst nur kalibriert geprüft: „/“ überlappte weiter;
+einteilig sauber). Die stückweise Zahlenroutine
+`text_num` wurde entfernt. (3) Status- und
+Rückfragetexte waren schon in SCR_STATUS zusammengesetzt
+und einteilig, Rezeptzeilen ebenso über `emit_line`;
+keine Änderung nötig. (4) Breitenvergleiche mit
+Schätzbreite wurden kalibriert: „Backbuch“ rechtsbündig
+in der Titelzeile, Rezepttitel-Schriftanpassung,
+Kürzungen in Zutatenwahl (W−80) und Editor (W−44, beide
+Feldarten). (5) Umbruch-Kapazität `px_to_cap` Faktor
+68 → 65, damit Zeilen nicht in die Rollbalken-Reserve
+ragen. Infobox unverändert (jede Zeile einzeln zentriert,
+kein mehrteiliges Überlappen; von Johannes gelobt).
+
+- `fertig/backbuch.geo` 62.536 Byte, Token `G1BB`, SHA256
+  `1e30281f8d5db8b578f2ce784107d51161eec3879351fe0b2d2a81b723a8a56a`,
+  hashgleich mit der in Basebox getesteten Datei in
+  `testdrive/dosdrive/GEOWORKS/WORLD/BACKBUCH.GEO` und im ZIP.
+  Nach `GEOWORKS\WORLD` über 1.3 kopieren, Daten in
+  `DOCUMENT\BACKBUCH` bleiben.
+- Host-Tests: 815 Prüfungen bestanden (neu: kalibrierte
+  Mindest-CATW je BODYFS 10/11/12/14, längste Kategorie und
+  „Eigene (0)/(1)/(40)“ vor der Trennlinie, Fenster-Matrix
+  inkl. Deckel/Kürzung bei W=200, einteilige
+  Eigene-Zeichnung, Version 1.4, Schriftskala unverändert;
+  Ergänzung: kalibrierter Cursorvorschub in allen drei
+  Primitiven, mindestens 12 kalibrierte Breitenstellen,
+  `px_to_cap`-Faktor 65, einteiliger Editor-Zähler über
+  `buf_num`, keine stückweise Zahlenroutine, maximaler
+  Zähler „(2079/2079)“ passt ab x=W−110, kalibrierter
+  Vorschub für alle mehrteiligen Vorsätze).
+- Basebox GeoWorks 1.2.8 deutsch, eigene Testkopie und eigene
+  Instanz (Display :96, weil :99 durch eine andere
+  Basebox-Instanz belegt war; gleiche Geometrie 1024×768,
+  Fenster 800×600). Screenshots `testdrive/shots/14-*.png`:
+  Kaltstart per GeoManager-Icon, erste Ansicht sofort vor
+  jedem Klick (`14-01-kaltstart.png`: „Muffins & Blechkuchen“
+  endet bei x=280, Trennlinie x=316, Rezepte x=322,
+  „Eigene (1)“ ohne Überlappung); Suche „xyzqq“ → „Keine
+  Treffer“ rechts der Linie, Esc leert („*“ wird im
+  Basebox-Tastaturlayout zu „8“, Grenze wie 1.3); Kategorie
+  „Muffins & Blechkuchen“ per Maus gewählt (Auswahlbalken
+  enthält die ganze Beschriftung), Rezept geöffnet,
+  Zutatenwahl, Übernehmen in Einkaufsliste, Editor „Neu“ und
+  zurück, Hilfe im Systemfenster und Esc, Datei-Menü mit
+  Info, Infobox „Version 1.4“ mit Logo, Esc schließt, erneut
+  geöffnet, OK schließt; maximiert per Titelbalken-Doppelklick
+  (BODYFS 12, Johannes-ähnlich: Kategorie endet x=363,
+  Trennlinie x=396, Rezepte x=403, „Eigene (1)“ sauber),
+  zurück normal; Verlassen per F3 und Neustart per Icon
+  (wieder saubere Startansicht, Eigene (1)). Zusätzlich mit
+  Testdaten in der eigenen Testkopie: „Eigene (0)“ ohne
+  Datendatei und „Eigene (40)“ mit 40 Datensätzen, normal und
+  maximiert, beide ohne Überlappung; Originaldaten danach
+  wiederhergestellt. Vorschau neu aus laufender 1.4:
+  Übersicht, maximiert, Datei-Menü, Info.
+- Basebox-Matrix der Ergänzung (endgültige 1.4,
+  Screenshots `testdrive/shots/14e-*.png`, eigene Instanz
+  Display :96): Kaltstart per Icon (`14e-22`, „Muffins &
+  Blechkuchen“ vor der Linie, „Eigene (1)“, „Suche: _“
+  sauber), Editor „Neu“ normal (`14e-23`, Zähler
+  „(0/63)“, „(0/95)“, „(0/127)“, „(0/1215)“ ohne
+  Überlappung, „< Kuchen >“ sauber) und maximiert
+  (`14e-24`, alle fünf Zähler inkl. „(0/2079)“ sichtbar
+  und sauber); eigenes Rezept eingetippt (`14e-26`,
+  Zähler „(10/63)“/„(20/95)“/„(32/127)“/„(30/1215)“/
+  „(37/2079)“, Cursor nach Feldtext ohne Überlappung),
+  gespeichert (BACKBUCH.DAT 255 → 416 Byte, Rezeptansicht
+  „Kekse (eigen)“ sauber, `14e-28c`), geändert
+  (Titel „Testkuchen2“, 417 Byte, `14e-29c`/`14e-30`);
+  Zutatenwahl („Für: Testkuchen2“, Kästchen+Text sauber,
+  `14e-31b`), Übernehmen in Einkaufsliste (Kästchen+Text,
+  „Neu: _“, Status einteilig, `14e-33`, EINKAUF.DAT
+  458 → 480 Byte); Übersicht maximiert („Eigene (2)“,
+  Titel+„(eigen)“ sauber, `14e-34b`), Suche „kaese“
+  findet Käse-Rezepte („Suche: kaese _“ sauber,
+  `14e-35e`), Esc leert; Hilfe über Hilfe-Menü und Esc
+  (`14e-36c`), Info über Datei-Menü („Version 1.4“,
+  Logo, `14e-37b`), Esc schließt; zurück normal
+  (`14e-38`), Verlassen (Alt+F4) und Neustart per Icon
+  (Eigene (2) bleibt, `14e-40`). Testdaten danach auf
+  den Ausgangsstand zurückgesetzt. Vorschau neu aus
+  laufender endgültiger 1.4: Übersicht (01), Editor (04),
+  maximiert (06).
+- Grenzen: Fenster kleiner ziehen war in Basebox nicht
+  zuverlässig greifbar (Normalfenster und maximiert geprüft;
+  sehr schmales Fenster ist per Host-Matrix und Kürzungscode
+  abgesichert, aber nicht in der GUI fotografiert; in einem
+  extrem schmalen Editorfenster könnten lange
+  Feldbezeichnungen theoretisch bis an den fest bei W−110
+  beginnenden Zähler ragen, Normal-/Startfenster und
+  maximiert sind geprüft). F1 weiterhin wirkungslos in
+  Basebox, „*“ nicht tippbar. Schrift, F1, kleines
+  Fenster, Umlaut-Tastatur, Ausdruck und Farben/UI-Stil
+  bleiben Johannes' Retest. Nichts hochgeladen;
+  GitHub-Update gegenüber 1.3 Head `d53b6f7` ist vorbereitet
+  (Manifest).

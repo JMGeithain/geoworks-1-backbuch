@@ -1,5 +1,5 @@
 ; SPDX-License-Identifier: MIT
-; Backbuch 1.3 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
+; Backbuch 1.4 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
 ; Rezeptbuch mit 42 eingebauten Rezepten (Kuchen, Torten, Plaetzchen,
 ; Kekse, Pfefferkuchen, Muffins/Blechkuchen, Brot/Broetchen),
 ; Einkaufsliste mit Druckdatei und eigenen Rezepten, die in einer
@@ -50,6 +50,24 @@
 ;   modus-spezifische Aktionen stehen im Backbuch-Menue.
 ;   Version 1.3: Inhaltsschrift eine Stufe kleiner (Johannes:
 ;   "die Schrift ist etwas zu gross"), Infobox unveraendert.
+;   Version 1.4: Kategoriespalte aus der kalibrierten echten
+;   Berkeley-Breite der laengsten Kategorie ("Muffins &
+;   Blechkuchen") abgeleitet statt fester 30%-Spalte, und
+;   "Eigene (n)" als eine Zeile gezeichnet (Johannes: beim
+;   Start ging die Kategorie ueber die Trennlinie und die
+;   Klammern bei "Eigene (0)" uebereinander). Keine
+;   Funktionsaenderung, Schriftgroessen unveraendert.
+;   Ergaenzung vor dem 1.4-Upload: dieselbe Korrektur fuer
+;   alle mehrteilig gezeichneten Texte (Editor-Zaehler
+;   "(0/63)", Kaestchen+Text, Suche/Neu+Cursor, Kategorie+
+;   "(eigen)", Titel+"(eigen)", "Fuer:"+Titel, Editor-
+;   Kategorie "< ... >" und Cursor nach Feldtext): der
+;   Cursorvorschub in text_str/text_buf/text_char wird
+;   kalibriert (calib_width), statt die zu kleine
+;   Schaetzbreite zu benutzen. Auch die Breitenvergleiche
+;   (Titel rechts, Rezepttitel, Kuerzungen in Zutatenwahl
+;   und Editor) und die Umbruch-Kapazitaet rechnen jetzt
+;   mit der kalibrierten echten Berkeley-Breite.
 ; - Kein Poll-Tick: Neuzeichnung nur bei Expose und Bedienung,
 ;   daher kein Flackern. Tastatur-Entprellung wie GeoBibel:
 ;   Loslassen ueber DL Bit0 ignorieren, Funktionstasten 0,35 s,
@@ -1138,11 +1156,16 @@ pct_to_px:
  ret
 
 ; Pixelbreite -> Kapazitaet in Prozent fuer den Umbruch.
-; AX=Pixel -> AX=Prozent (konservativ wie GeoBibel: Faktor 68)
+; AX=Pixel -> AX=Prozent. Faktor 65 statt GeoBibel-68:
+; die Schaetzung unterschaetzt Berkeley um 183/151 (s.
+; calib_width), mit 68 konnte eine umgeborchene Zeile
+; echt ca. 3% breiter als die nutzbare Breite werden und
+; in die Rollbalken-Reserve ragen. 65 bleibt echt unter
+; der nutzbaren Breite (ca. 98,5%).
 px_to_cap:
  push bx
  push dx
- mov bx,68
+ mov bx,65
  mul bx                          ; DX:AX, DX nicht loeschen!
  xor bh,bh
  mov bl,[ST_BODYFS]
@@ -1217,11 +1240,15 @@ text_width_buf:
  pop bx
  ret
 
-; ASCIIZ-Text im Codesegment zeichnen: SI, Cursor rueckt vor
+; ASCIIZ-Text im Codesegment zeichnen: SI, Cursor rueckt
+; um die kalibrierte echte Breite vor (1.4: die reine
+; Schaetzbreite liess nachfolgende Textteile ueberlappen,
+; z. B. Editor-Zaehler, Kaestchen+Text, Suche+Cursor).
 text_str:
  push si
  push di
  call text_width_cs
+ call calib_width
  push ax
  call set_text_font
  mov bx,[ST_TY]
@@ -1247,6 +1274,7 @@ text_buf:
  push di
  push cx
  call text_width_buf
+ call calib_width                ; echter Cursorvorschub (1.4)
  push ax
  call set_text_font
  mov bx,[ST_TY]
@@ -1303,6 +1331,7 @@ text_char:                        ; AL = einzelnes Zeichen
  push di
  call char_width_pct
  call pct_to_px
+ call calib_width                ; echter Cursorvorschub (1.4)
  push ax
  call set_text_font
  mov bx,[ST_TY]
@@ -1325,26 +1354,154 @@ text_char:                        ; AL = einzelnes Zeichen
  pop bp
  ret
 
-text_num:                         ; AX = Zahl dezimal
+; (text_num entfernt in 1.4: Zahlen werden nur noch
+; einteilig in Puffern zusammengesetzt, s. buf_num und
+; draw_own_label, damit Ziffern nicht ueberlappen.)
+
+
+; Schaetzbreite (text_width_cs/text_buf/text_char und die
+; Breitenvergleiche in Titel/Rezept/Zutatenwahl/Editor)
+; -> kalibrierte echte
+; Berkeley-Breite. Die Prozenttabellen plus 25%-Korrektur
+; unterschaetzen Berkeley: "Muffins & Blechkuchen" misst bei
+; 12 Punkt in Johannes' Screenshot ca. 183 Einheiten, die
+; Schaetzung liefert nur 151. Faktor 183/151 mit Rundung.
+; AX = Schaetzung -> AX = kalibriert. Erhaelt BX/CX/DX.
+calib_width:
  push bx
  push cx
  push dx
- xor cx,cx
- mov bx,10
-.div:
- xor dx,dx
+ mov bx,183
+ mul bx                          ; DX:AX (AX klein, DX=0)
+ add ax,150                      ; runden statt abschneiden
+ adc dx,0
+ mov bx,151
  div bx
- push dx
- inc cx
- test ax,ax
- jnz .div
-.out:
- pop ax
- add al,'0'
- push cx
- call text_char
+ pop dx
  pop cx
- loop .out
+ pop bx
+ ret
+
+; Kategoriebeschriftung zeichnen: SI = Text im Codesegment,
+; ST_TX/ST_TY/ST_FSIZE/ST_TCOL gesetzt. Gezeichnet wird nur
+; der laengste Anfang, dessen kalibrierte Breite vor der
+; Trennlinie (ST_CATW+12) endet: Text beginnt bei x=14, also
+; hoechstens ST_CATW-6 breit (4 Einheiten Luft zur Linie).
+; Bei normaler Spaltenbreite (Mindestmass in draw_list)
+; passt jede Kategorie vollstaendig; nur in einem extrem
+; schmalen Fenster, in dem die Spalte gedeckelt werden muss,
+; wird sauber gekuerzt statt ueber Linie/Rezepte zu ragen.
+draw_cat_label:
+ push bx
+ push cx
+ push dx
+ push si
+ push di
+ mov di,[ST_CATW]
+ sub di,6                        ; hoechste kalibrierte Breite
+ xor cx,cx                       ; Laenge des passenden Anfangs
+ xor dx,dx                       ; dessen Prozentbreite
+.loop:
+ mov bx,si
+ add bx,cx
+ mov al,[cs:bx]
+ test al,al
+ jz .draw
+ call char_width_pct             ; AX = Prozent dieses Zeichens
+ push ax
+ add ax,dx                       ; Kandidaten-Prozentsumme
+ call pct_to_px                  ; -> Schaetzbreite (FSIZE=BODYFS)
+ call calib_width                ; -> kalibrierte Breite
+ cmp ax,di
+ pop ax                          ; Zeichenprozent (Flags bleiben)
+ ja .draw                        ; passt nicht mehr: kuerzen
+ add dx,ax
+ inc cx
+ jmp .loop
+.draw:
+ test cx,cx
+ jz .done
+ mov ax,dx
+ call pct_to_px
+ call calib_width
+ push ax                         ; Cursorvorschub kalibriert
+ call set_text_font
+ mov bx,[ST_TY]
+ add bx,[ST_ORGY]
+ mov ax,[ST_TX]
+ add ax,[ST_ORGX]
+ mov di,[ST_GSTATE]
+ push ds
+ push cs
+ pop ds
+ KCALL 330                       ; GrDrawText, CX = Laenge
+ pop ds
+ pop ax
+ add [ST_TX],ax
+.done:
+ pop di
+ pop si
+ pop dx
+ pop cx
+ pop bx
+ ret
+
+; "Eigene (n)" als eine Zeile zeichnen: SI = "Eigene" im
+; Codesegment, ST_TX/ST_TY/ST_FSIZE/ST_TCOL gesetzt. Die
+; ganze Zeile wird erst in SCR_LINE (Hauptpuffer) zusammen-
+; gesetzt und mit einem einzigen GrDrawText (text_bufz)
+; ausgegeben, damit Berkeley die Zeichenabstaende selbst
+; setzt. Vorher wurde stueckweise mit geschaetzten
+; Cursorvorschueben gezeichnet (text_str/text_char/text_num)
+; und Klammern/Ziffer ueberlappten, weil die Schaetzung zu
+; klein ist. SCR_LINE ist hier frei: draw_list benutzt
+; SCR_IDS fuer die Rezepte und keinen Zeilenpuffer.
+draw_own_label:
+ push bx
+ push cx
+ push dx
+ push si
+ push di
+ push es
+ mov es,[ST_BUFSEG]
+ mov di,SCR_LINE
+.copy:
+ mov al,[cs:si]
+ test al,al
+ jz .suffix
+ mov [es:di],al
+ inc si
+ inc di
+ jmp .copy
+.suffix:
+ mov byte [es:di],' '
+ inc di
+ mov byte [es:di],' '
+ inc di
+ mov byte [es:di],'('
+ inc di
+ xor ah,ah
+ mov al,[ST_OWNCOUNT]            ; 0..40, ein- oder zweistellig
+ mov bl,10
+ div bl                          ; AL = Zehner, AH = Einer
+ test al,al
+ jz .ones
+ add al,'0'
+ mov [es:di],al
+ inc di
+.ones:
+ mov al,ah
+ add al,'0'
+ mov [es:di],al
+ inc di
+ mov byte [es:di],')'
+ inc di
+ mov byte [es:di],0
+ mov si,SCR_LINE
+ call text_bufz                  ; eine Zeile, ein GrDrawText
+ pop es
+ pop di
+ pop si
  pop dx
  pop cx
  pop bx
@@ -2840,6 +2997,7 @@ draw_title:
  mov byte [ST_TCOL],COL_BROWN
  mov si,str_backbuch
  call text_width_cs
+ call calib_width                ; echt rechtsbuendig (1.4)
  mov bx,[ST_W]
  sub bx,10
  sub bx,ax
@@ -2896,25 +3054,58 @@ draw_list:
  mov bp,sp
  sub sp,16
  ; [bp-2]=Kategoriezeile, [bp-4]=Rezeptindex, [bp-6]=x Rezepte,
- ; [bp-8]=y, [bp-10]=FRAC
+ ; [bp-8]=y, [bp-10]=FRAC, [bp-12]=Mindest-CATW
  mov bx,BS_FRAC
  call state_read
  mov [bp-10],ax
- ; Kategoriespalte: 30% der Breite, min. 120, max. 220
+ ; Kategoriespalte: 30% der Breite, max. 220, aber nie
+ ; schmaler als die laengste Kategorie bei aktueller
+ ; Schrift braucht (1.4). Mindestmass aus der kalibrierten
+ ; echten Berkeley-Breite von "Muffins & Blechkuchen"
+ ; (cat_filter_6) plus 18: Text bei x=14, Auswahlbalken
+ ; x=8 Breite CATW, Trennlinie CATW+12, Rezepte CATW+18.
+ ; Damit endet der Text 16 Einheiten vor der Trennlinie
+ ; und 12 vor dem Balkenende. Mindest-CATW je BODYFS:
+ ; 10->171, 11->186, 12->201, 13->218, 14->233. Frueher
+ ; (30%, min. 120, max. 220, keine Kalibrierung) war die
+ ; Spalte bei Fensterbreite knapp ueber 520 nur 156 breit
+ ; und die Kategorie ragte ueber Linie und Rezeptspalte.
+ ; Auswahlbalken, weisse Ueberlagerung (bis CATW+18),
+ ; Trennlinie, Rezept-x und Mausgrenze (start_select:
+ ; CATW+12) rechnen alle aus ST_CATW und bleiben so
+ ; konsistent.
+ mov al,[ST_BODYFS]
+ mov [ST_FSIZE],al
+ mov si,cat_filter_6             ; laengste Kategorie
+ call text_width_cs              ; Schaetzbreite bei BODYFS
+ call calib_width                ; echte Berkeley-Breite
+ add ax,18
+ mov [bp-12],ax                  ; Mindestbreite der Spalte
  mov ax,[ST_W]
  mov bx,30
  mul bx
  mov bx,100
  xor dx,dx
  div bx
- cmp ax,120
- jae .catw_lo
- mov ax,120
-.catw_lo:
  cmp ax,220
  jbe .catw_hi
  mov ax,220
 .catw_hi:
+ cmp ax,[bp-12]
+ jae .catw_min
+ mov ax,[bp-12]                  ; Mindestmass gewinnt
+.catw_min:
+ ; Extrem schmales Fenster: Spalte so deckeln, dass fuer
+ ; die Rezepte noch Platz bleibt (CATW+18+72 <= ST_W).
+ ; Dann kuerzt draw_cat_label die Beschriftung sauber vor
+ ; der Trennlinie, statt sie ueberlagern zu lassen. Bei
+ ; Start-/Normal-/Maximalfenster greift der Deckel nie.
+ mov bx,[ST_W]
+ sub bx,90
+ cmp ax,bx
+ jbe .catw_cap
+ mov ax,bx
+.catw_cap:
  mov [ST_CATW],ax
  add ax,18
  mov [bp-6],ax                   ; x der Rezeptliste
@@ -3057,21 +3248,14 @@ draw_list:
  mov bx,[bp-2]
  add bx,bx
  mov si,[cs:cat_filter_names+bx]
- call text_str
- ; Anzahl bei "Eigene" anzeigen
  cmp word [bp-2],8
- jne .cat_next
- mov al,' '
- call text_char
- mov al,' '
- call text_char
- mov al,'('
- call text_char
- xor ah,ah
- mov al,[ST_OWNCOUNT]
- call text_num
- mov al,')'
- call text_char
+ je .cat_own
+ call draw_cat_label             ; passt vollstaendig, s. o.
+ jmp .cat_next
+.cat_own:
+ ; "Eigene (n)" als eine Zeile (1.4, s. draw_own_label):
+ ; kein stueckweises Zeichnen mit Schaetzvorschueben mehr.
+ call draw_own_label
 .cat_next:
  inc word [bp-2]
  jmp .cat_loop
@@ -3466,6 +3650,7 @@ draw_recipe:
  mov si,[bp-18]
  mov cx,[bp-20]
  call text_width_buf
+ call calib_width                ; echte Titelbreite (1.4)
  mov bx,[ST_W]
  sub bx,30
  cmp ax,bx
@@ -3729,6 +3914,7 @@ draw_pick:
  push si
  push cx
  call text_width_buf
+ call calib_width                ; echte Breite (1.4)
  mov bx,[ST_W]
  sub bx,80
  cmp ax,bx
@@ -3743,6 +3929,7 @@ draw_pick:
  push si
  push cx
  call text_width_buf
+ call calib_width                ; echte Breite (1.4)
  mov bx,[ST_W]
  sub bx,80
  cmp ax,bx
@@ -3972,6 +4159,36 @@ field_len:
  pop bx
  ret
 
+; Zahl dezimal an ES:DI anhaengen, DI rueckt vor.
+; Fuer den Editor-Zaehler: die ganze "(n/max)"-Zeile wird
+; erst in SCR_LINE zusammengesetzt und einteilig gezeichnet,
+; weil Ziffern und "/" in Berkeley echt breiter sind als
+; selbst die kalibrierte Schaetzung je Einzelzeichen
+; (stueckweise ueberlappten sie weiter, Basebox 1.4).
+buf_num:
+ push bx
+ push cx
+ push dx
+ xor cx,cx
+ mov bx,10
+.div:
+ xor dx,dx
+ div bx
+ push dx
+ inc cx
+ test ax,ax
+ jnz .div
+.out:
+ pop ax
+ add al,'0'
+ mov [es:di],al
+ inc di
+ loop .out
+ pop dx
+ pop cx
+ pop bx
+ ret
+
 draw_edit:
  push bp
  mov bp,sp
@@ -4044,7 +4261,8 @@ draw_edit:
  mov bx,ax
  mov si,[cs:edit_fields+bx+4]
  call text_str
- ; Zeichenanzahl daneben
+ ; Zeichenanzahl daneben, einteilig "(n/max)" in SCR_LINE
+ ; (SCR_LINE ist im Editor frei; s. buf_num)
  mov bx,[bp-4]
  dec bx
  mov ax,bx
@@ -4053,19 +4271,8 @@ draw_edit:
  mov bx,ax
  mov si,[cs:edit_fields+bx]
  mov [bp-8],si
- push bx
  call field_len
- pop bx
- push ax
- mov ax,[ST_W]
- sub ax,110
- mov [ST_TX],ax
- mov al,'('
- call text_char
- pop ax
- call text_num
- mov al,'/'
- call text_char
+ mov [ST_T3],ax                  ; aktuelle Laenge
  mov bx,[bp-4]
  dec bx
  mov ax,bx
@@ -4074,9 +4281,29 @@ draw_edit:
  mov bx,ax
  mov ax,[cs:edit_fields+bx+2]
  dec ax
- call text_num
- mov al,')'
- call text_char
+ mov [ST_T4],ax                  ; Hoechstlaenge
+ push es
+ push di
+ mov es,[ST_BUFSEG]
+ mov di,SCR_LINE
+ mov byte [es:di],'('
+ inc di
+ mov ax,[ST_T3]
+ call buf_num
+ mov byte [es:di],'/'
+ inc di
+ mov ax,[ST_T4]
+ call buf_num
+ mov byte [es:di],')'
+ inc di
+ mov byte [es:di],0
+ pop di
+ pop es
+ mov ax,[ST_W]
+ sub ax,110
+ mov [ST_TX],ax
+ mov si,SCR_LINE
+ call text_bufz
  jmp .label_done
 .label_cat:
  mov si,str_ed_cat
@@ -4136,6 +4363,7 @@ draw_edit:
  push si
  push cx
  call text_width_buf
+ call calib_width                ; echte Breite (1.4)
  mov bx,[ST_W]
  sub bx,44
  cmp ax,bx
@@ -4229,6 +4457,7 @@ draw_edit:
  push si
  push cx
  call text_width_buf
+ call calib_width                ; echte Breite (1.4)
  mov bx,[ST_W]
  sub bx,44
  cmp ax,bx

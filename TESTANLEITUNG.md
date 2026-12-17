@@ -1,7 +1,7 @@
-# Testanleitung Backbuch 1.3
+# Testanleitung Backbuch 1.4
 
 Bitte auf deinem System mit GeoWorks 1.2.8 deutsch prüfen.
-Datei: `backbuch.geo` (62.244 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
+Datei: `backbuch.geo` (62.536 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
 kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 
 ## Grundlegendes
@@ -66,18 +66,26 @@ kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 Bitte kurz melden, was geht und was nicht (gern mit Screenshot).
 Erst nach deiner Bestätigung lade ich etwas auf GitHub hoch.
 
-Neu in 1.3 bitte besonders prüfen: Ist die Inhaltsschrift jetzt
-angenehm (Kategorien, Liste, Rezept, Einkauf, Editor, Hilfe,
-Suche eine Stufe kleiner, mehr Zeilen sichtbar)? Infobox ist
-unverändert, nur Version 1.3. Seit 1.2: Datei-Menü enthält „Info
-über Backbuch“ vor Verlassen; Infobox zeigt Logo, Version 1.3 und
-Copyright und schließt mit Esc und mit OK. Die Knopfleiste unten
-besteht aus echten Knöpfen im UI-Stil (Zurück, Öffnen, Zutaten,
+Neu in 1.4 bitte besonders prüfen: Geht beim Start nichts
+mehr übereinander? „Muffins & Blechkuchen“ muss vollständig
+links der senkrechten Trennlinie stehen (auch maximiert und
+im kleinen Fenster) und bei „Eigene (n)“ dürfen Klammern und
+Ziffer nicht überlappen. Ebenso im Editor „Neu“: Alle
+Zeichenzähler „(0/63)“, „(0/95)“, „(0/127)“, „(0/1215)“
+und maximiert „(0/2079)“ müssen sauber lesbar sein, auch
+nach dem Eintippen (z. B. „(10/63)“), und bei Suche,
+Einkaufsliste und Zutatenwahl darf nichts übereinander
+stehen. Schriftgröße ist wie in 1.3
+unverändert. Infobox ist unverändert, nur Version 1.4.
+Seit 1.2: Datei-Menü enthält „Info über Backbuch“ vor
+Verlassen; Infobox zeigt Logo, Version 1.4 und Copyright und
+schließt mit Esc und mit OK. Die Knopfleiste unten besteht
+aus echten Knöpfen im UI-Stil (Zurück, Öffnen, Zutaten,
 Einkauf, Neu, Ändern, Löschen, Hilfe); modus-spezifische
 Aktionen stehen im Backbuch-Menü (Übernehmen/Alle/Keine/Menge,
-Einkauf aufräumen/leeren, Rezept speichern, Kategorie, Nächstes
-Feld, Feld leeren, Abbrechen, Rückfrage Ja/Nein). Hilfe-Menü
-enthält nur noch die Hilfe.
+Einkauf aufräumen/leeren, Rezept speichern, Kategorie,
+Nächstes Feld, Feld leeren, Abbrechen, Rückfrage Ja/Nein).
+Hilfe-Menü enthält nur noch die Hilfe.
 BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
 DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
 Basebox nichts aus - bitte auf dem eigenen System pruefen.

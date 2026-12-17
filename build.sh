@@ -1,5 +1,5 @@
 #!/bin/sh
-# Backbuch 1.3 (GeoWorks 1) bauen: SDK-Build plus Nachbearbeitung mit
+# Backbuch 1.4 (GeoWorks 1) bauen: SDK-Build plus Nachbearbeitung mit
 # echtem Datei-/Hilfe-Menue, Hilfefenster, Info-Dialog und echter Knopfleiste.
 # Aufruf: sh build.sh
 #   -> fertig/backbuch.geo (gehoert auf dem Zielsystem nach WORLD)

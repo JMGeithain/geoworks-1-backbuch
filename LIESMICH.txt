@@ -1,9 +1,9 @@
-BACKBUCH 1.3 FUER GEOWORKS 1
+BACKBUCH 1.4 FUER GEOWORKS 1
 ============================
 
 INSTALLATION
 ------------
-1. Die Datei backbuch.geo (62.244 Byte) in den Ordner GEOWORKS\WORLD
+1. Die Datei backbuch.geo (62.536 Byte) in den Ordner GEOWORKS\WORLD
    kopieren. Unter DOS heisst sie BACKBUCH.GEO.
 2. Im GeoManager den Ordner WORLD oeffnen und das Backbuch-Icon
    (aufgeschlagenes Buch mit Torte) doppelt anklicken.
@@ -44,13 +44,23 @@ EINKAUF.TXT    in GEOWORKS\DOCUMENT\BACKBUCH Druckdatei
 
 STAND
 -----
-In Basebox mit GeoWorks 1.2.8 deutsch geprueft. 1.2 lief auf
-Johannes' System. Testschritte stehen in TESTANLEITUNG.md,
+In Basebox mit GeoWorks 1.2.8 deutsch geprueft. 1.3 lief auf
+Johannes' System (Schrift passt). Testschritte stehen in TESTANLEITUNG.md,
 Einzelheiten in README.md und TESTBERICHT.md.
 
-Neu in 1.3: Inhaltsschrift eine Stufe kleiner (Kategorien, Liste,
-Rezept, Einkauf, Editor, Hilfe, Suche), mehr Zeilen sichtbar.
-Infobox unveraendert, nur Version 1.3. Seit 1.2: Infobox mit Logo
+Neu in 1.4: Keine Ueberlagerung mehr in der Startansicht.
+"Muffins & Blechkuchen" bleibt links der Trennlinie (Spalte
+aus der echten Berkeley-Breite abgeleitet) und "Eigene (n)"
+wird als eine Zeile gezeichnet, Klammern/Ziffer ueberlappen
+nicht mehr. Schriftgroessen wie 1.3, keine Funktionsaenderung.
+Nur in extrem schmalem Fenster wird die laengste Kategorie
+sauber gekuerzt statt zu ueberlagern. Auch die Zeichen-
+zaehler im Editor (z. B. "(0/63)") und alle anderen
+mehrteiligen Texte (Suche, Einkauf, Zutatenwahl, "(eigen)")
+ueberlappen nicht mehr: Cursorvorschub mit echter Breite,
+Zaehler als eine Zeile gezeichnet. Infobox unveraendert,
+nur Version 1.4. Seit 1.3: Inhaltsschrift eine Stufe kleiner.
+Seit 1.2: Infobox mit Logo
 (Esc oder OK schliesst) im Datei-Menue, alle Knoepfe als echte
 PC/GEOS-Knoepfe, modus-spezifische Aktionen im Backbuch-Menue.
 Keine separate Hilfedatei kopieren.
