@@ -310,27 +310,27 @@ def test_source():
     icon = [l for l in icon if l]
     check(len(icon) == 40 and all(len(l) == 64 for l in icon),
           'Icon-Raster 64x40')
-    # Version 1.3: Inhaltsschrift eine Stufe kleiner,
-    # Infobox mit Logo/ESC unveraendert, Info im Datei-Menue,
-    # echte Knopfleiste + Backbuch-Menue statt gezeichneter Knoepfe
-    check('Backbuch 1.3 fuer GeoWorks' in src, 'Version 1.3 im Quellkopf')
+    # Version 1.4: Kategoriespalte kalibriert (s. test_layout),
+    # Schrift wie 1.3, Infobox mit Logo/ESC unveraendert,
+    # Info im Datei-Menue, echte Knopfleiste + Backbuch-Menue
+    check('Backbuch 1.4 fuer GeoWorks' in src, 'Version 1.4 im Quellkopf')
     check('%include "logo.inc"' in src and 'logo_bmp' in src
           and 'KCALL 326' in src, 'JME-Logo in der Infobox')
     logo = open(os.path.join(ROOT, 'logo.inc'), encoding='utf-8').read()
     check('dw 72,72' in logo, 'Logo 72x72')
     strings = open(os.path.join(ROOT, 'strings.inc'),
                    encoding='utf-8').read()
-    check('Version 1.3 f' in strings and 'M' in strings
-          and 'str_info_author' in strings, 'Info-Texte 1.3')
+    check('Version 1.4 f' in strings and 'M' in strings
+          and 'str_info_author' in strings, 'Info-Texte 1.4')
     check('act_bar' in src and 'bb_menu_table' in src,
           'Knopfleiste/Backbuch-Menue im Prozess')
     check('sync_buttons' not in src, 'kein wirkungsloser Moniker-Wechsel')
-    # Schriftgroessen 1.3: Inhalt 10/11/12/14 statt 11/12/14/15
+    # Schriftgroessen unveraendert (1.3-Skala): Inhalt 10/11/12/14
     for frag in ('mov byte [ST_BODYFS],10', 'cmp word [ST_W],360',
                  'mov byte [ST_BODYFS],11', 'cmp word [ST_W],520',
                  'mov byte [ST_BODYFS],12', 'cmp word [ST_W],900',
                  'mov byte [ST_BODYFS],14'):
-        check(frag in src, 'Schriftskala 1.3: ' + frag)
+        check(frag in src, 'Schriftskala unveraendert: ' + frag)
     check('mov byte [ST_BODYFS],15' not in src, 'keine 15pt mehr')
     # Infobox unveraendert (Johannes: "das info-Menue ist super"):
     # Titel 18, Version/Copyright 12, Beschreibung 10
@@ -351,7 +351,166 @@ def test_source():
           'Knopfleiste/Backbuch-Menue (postbuild)')
     for fn in ('README.md', 'LIESMICH.txt', 'TESTANLEITUNG.md'):
         txt = open(os.path.join(ROOT, fn), encoding='utf-8').read()
-        check('1.3' in txt and '62.244' in txt, 'Version/Groesse in ' + fn)
+        check('1.4' in txt and '62.536' in txt, 'Version/Groesse in ' + fn)
+
+
+# ---------------------------------------------------------- Layout 1.4
+def test_layout():
+    """Kategoriespalte (1.4): Mindestbreite aus kalibrierter
+    Berkeley-Breite der laengsten Kategorie, "Eigene (n)" als
+    eine Zeile. Spiegel der Rechnung in draw_list/calib_width:
+    Schaetzung aus Prozenttabellen + 25%, Kalibrierung
+    183/151 (Johannes-Screenshot: "Muffins & Blechkuchen"
+    ca. 183 bei 12 Punkt statt geschaetzter 151)."""
+    src = open(os.path.join(ROOT, 'backbuch.nasm'), encoding='utf-8').read()
+    strings = open(os.path.join(ROOT, 'strings.inc'), encoding='utf-8').read()
+    caps = [int(x) for x in re.search(
+        r'width_caps:\n db ([0-9,]+)\n db ([0-9,]+)', strings)
+        .group(1).split(',')] + [int(x) for x in re.search(
+        r'width_caps:\n db [0-9,]+\n db ([0-9,]+)', strings)
+        .group(1).split(',')]
+    lower = [int(x) for x in re.search(
+        r'width_lower:\n db ([0-9,]+)\n db ([0-9,]+)', strings)
+        .group(1).split(',')] + [int(x) for x in re.search(
+        r'width_lower:\n db [0-9,]+\n db ([0-9,]+)', strings)
+        .group(1).split(',')]
+    check(len(caps) == 26 and len(lower) == 26, 'Breitentabellen')
+
+    def pct(text):
+        total = 0
+        for ch in text:
+            if 'A' <= ch <= 'Z':
+                total += caps[ord(ch) - 65]
+            elif 'a' <= ch <= 'z':
+                total += lower[ord(ch) - 97]
+            elif ch.isdigit():
+                total += 50
+            elif ch == ' ':
+                total += 25
+            elif ch in '()':
+                total += 33
+            else:
+                total += 50
+        return total
+
+    def est(fs, text):
+        px = pct(text) * fs // 100
+        return px + px // 4          # pct_to_px inkl. 25%-Korrektur
+
+    def calib(px):
+        return (px * 183 + 150) // 151
+
+    longest = 'Muffins & Blechkuchen'
+    check(est(12, longest) == 151, 'Schaetzung 12pt = 151')
+    check(calib(est(12, longest)) == 183, 'kalibriert 12pt = 183')
+    # Mindest-CATW je BODYFS: kalibrierte Breite + 18, damit der
+    # Text (x=14) 16 Einheiten vor der Trennlinie (CATW+12) endet
+    # und im Auswahlbalken (x=8, Breite CATW) 12 Luft bleiben.
+    for fs, want_catw in ((10, 171), (11, 186), (12, 201), (14, 233)):
+        width = calib(est(fs, longest))
+        catw = width + 18
+        check(catw == want_catw,
+              'Mindest-CATW BODYFS %d: %d != %d' % (fs, catw, want_catw))
+        check(14 + width + 16 == catw + 12,
+              'Abstand zur Trennlinie BODYFS %d' % fs)
+        check(14 + width + 12 == 8 + catw,
+              'Text im Auswahlbalken BODYFS %d' % fs)
+        for label in ('Eigene  (0)', 'Eigene  (1)', 'Eigene  (40)'):
+            check(calib(est(fs, label)) <= catw - 6,
+                  '%s passt BODYFS %d' % (label, fs))
+    # Fenster-Matrix: CATW = max(min(220, 30% W), Mindestmass),
+    # gedeckelt auf W-90. Start/Normal/Maximal muessen voll passen.
+    def catw_for(fs, w):
+        return min(max(min(220, w * 30 // 100),
+                       calib(est(fs, longest)) + 18), w - 90)
+    for fs, w in ((10, 320), (10, 488), (11, 360), (11, 519),
+                  (12, 520), (12, 640), (12, 899), (14, 900),
+                  (14, 1600)):
+        catw = catw_for(fs, w)
+        check(calib(est(fs, longest)) <= catw - 6,
+              'lange Kategorie passt fs=%d W=%d CATW=%d' % (fs, w, catw))
+        check(catw + 18 + 72 <= w,
+              'Rezeptspalte bleibt fs=%d W=%d' % (fs, w))
+    # Extrem schmal (W=200, BODYFS 10): Deckel greift, die
+    # Beschriftung wird vor der Linie gekuerzt statt zu ragen.
+    check(catw_for(10, 200) == 110, 'Deckel bei W=200')
+    check(calib(est(10, longest)) > 110 - 6, 'Kuerzung noetig bei W=200')
+    # Quelle: Ableitung aus cat_filter_6, Kalibrierung, Deckel,
+    # Kuerzung und einteilige Eigene-Zeichnung wirklich im Code.
+    for frag in ('mov si,cat_filter_6', 'call text_width_cs',
+                 'call calib_width', 'add ax,18', 'sub bx,90',
+                 'mov bx,183', 'mov bx,151', 'draw_cat_label:',
+                 'draw_own_label:', 'call draw_cat_label',
+                 'call draw_own_label'):
+        check(frag in src, 'Layout-Code: ' + frag)
+    own = src.split('draw_own_label:')[1].split(
+        '; ---------------------------------------------------------------- Zeilenumbruch')[0]
+    check('mov di,SCR_LINE' in own and 'call text_bufz' in own
+          and "'('" in own and "')'" in own and 'ST_OWNCOUNT' in own,
+          'Eigene (n) als eine Zeile in SCR_LINE')
+    check('text_char' not in own and 'text_num' not in own,
+          'kein stueckweises Eigene-Zeichnen mehr')
+    check('Anzahl bei "Eigene" anzeigen' not in src,
+          'alter Eigene-Block entfernt')
+    # Mausgrenze, Balken, Ueberlagerung, Linie, Rezept-x aus CATW
+    check(src.count('[ST_CATW]') >= 6, 'ST_CATW konsistent benutzt')
+    # --- Editor-Ergaenzung 1.4: alle mehrteiligen Texte ---
+    # Cursorvorschub der Zeichen-Primitive ist kalibriert,
+    # nicht mehr die reine Schaetzung (sonst ueberlappt der
+    # naechste Textteil: Kaestchen+Text, Suche+Cursor, ...).
+    for fn, nxt in (('text_str:', 'text_buf:'),
+                    ('text_buf:', 'text_bufz:'),
+                    ('text_char:', '; (text_num entfernt')):
+        body = src.split(fn, 1)[1].split(nxt, 1)[0]
+        check('call calib_width' in body
+              and 'add [ST_TX],ax' in body,
+              'kalibrierter Cursorvorschub in ' + fn)
+    # Breitenvergleiche ebenfalls kalibriert: Titelzeile
+    # rechts, Rezepttitel, Zutatenwahl (2x), Editor (2x),
+    # Kategoriespalte; insgesamt mindestens 12 Stellen.
+    check(src.count('call calib_width') >= 12,
+          'mindestens 12 kalibrierte Breitenstellen')
+    for frag in ('echt rechtsbuendig (1.4)',
+                 'echte Titelbreite (1.4)'):
+        check(frag in src, 'kalibrierter Vergleich: ' + frag)
+    check(src.count('echte Breite (1.4)') >= 4,
+          'Zutatenwahl/Editor-Kuerzung kalibriert')
+    # Umbruch-Kapazitaet: Faktor 65 statt 68 (Kalibrierung),
+    # sonst ragen Zeilen in die Rollbalken-Reserve.
+    cap = src.split('px_to_cap:', 1)[1].split('ret', 1)[0]
+    check('mov bx,65' in cap and 'mov bx,68' not in cap,
+          'px_to_cap Faktor 65')
+    # Editor-Zaehler "(n/max)" einteilig in SCR_LINE, weil
+    # Ziffern und "/" echt breiter sind als selbst die
+    # kalibrierte Einzelzeichen-Schaetzung. Keine
+    # stueckweise Zahlenroutine mehr im Programm.
+    check('buf_num:' in src and 'call buf_num' in src,
+          'buf_num fuer einteiligen Zaehler')
+    check('\ntext_num:' not in src and 'call text_num' not in src,
+          'keine stueckweise Zahlenroutine mehr')
+    edit = src.split('draw_edit:', 1)[1].split('draw_help', 1)[0] \
+        if 'draw_help' in src.split('draw_edit:', 1)[1] else \
+        src.split('draw_edit:', 1)[1][:12000]
+    check('Zeichenanzahl daneben, einteilig' in edit
+          and 'mov di,SCR_LINE' in edit
+          and 'call text_bufz' in edit,
+          'Editor-Zaehler als eine Zeile in SCR_LINE')
+    # Maximaler Zaehler passt ab x=W-110 ins Fenster
+    # (Beschriftung BODYFS-1, mindestens 9 Punkt).
+    for fs in (9, 10, 11, 13):
+        check(calib(est(fs, '(2079/2079)')) <= 110,
+              'Zaehler (2079/2079) passt fs=%d' % fs)
+    # Kalibrierter Vorschub ist fuer alle mehrteiligen
+    # Vorsatze echt groesser als die alte Schaetzung.
+    for fs in (10, 11, 12, 14):
+        for label in ('Suche: ', 'Neu: ', '[x] ', '< ', ' >',
+                      '(eigen)', 'Fuer:  '):
+            check(calib(est(fs, label)) > est(fs, label),
+                  'Vorschub kalibriert %r fs=%d' % (label, fs))
+    bericht = open(os.path.join(ROOT, 'TESTBERICHT.md'),
+                   encoding='utf-8').read()
+    check('Version 1.4' in bericht and '62.536' in bericht,
+          'Testbericht 1.4/Groesse')
 
 
 def main():
@@ -362,6 +521,7 @@ def main():
     test_quantities()
     test_print_format()
     test_source()
+    test_layout()
     print('Alle Host-Tests bestanden (%d Pruefungen).' % CHECKS)
 
 
