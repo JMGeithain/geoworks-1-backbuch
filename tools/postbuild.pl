@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Nachbearbeitung fuer Backbuch 1.3 (GeoWorks 1, Ensemble-1.2-Profil des
+# Nachbearbeitung fuer Backbuch 1.4 (GeoWorks 1, Ensemble-1.2-Profil des
 # pcgeos-1-sdk-v2). Das SDK baut nur ein minimales Fenster (Primary, Titel,
 # View). Dieses Skript ersetzt danach die Ressource 3 (den Interface-Block)
 # durch einen erweiterten, echten Objektbaum der Oberflaeche:
