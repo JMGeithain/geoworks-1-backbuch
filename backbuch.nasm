@@ -1,5 +1,18 @@
 ; SPDX-License-Identifier: MIT
-; Backbuch 1.4 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
+; Backbuch 1.4.2 fuer GeoWorks Ensemble 1.2 (pcgeos-1-sdk-v2)
+; 1.4.2: Bildschirmfuellend/randfuellend wie Kochbuch 1.4.3:
+; Haupt-View Expand-Bevorzugung 0x8000 (Uki-Muster, Feld
+; 0x2A=7) statt fest 640x460, feste grosse Dokumentgrenzen
+; 10000x10000 statt Rueckkopplung mit der sichtbaren Groesse,
+; Knopfleiste Expand-Breite (alles tools/postbuild.pl bzw.
+; draw_all unten). Ab 920x540 Ansicht Berkeley 18 statt
+; 14 Punkt (groesste Bitmap-Stufe, wie Kochbuch 1.4.2);
+; Kategoriespalte (kalibriertes Mindestmass), Rezept-,
+; Editor- und Zaehler-Spalten rechnen schon aus ST_W und
+; wandern damit ans rechte Fensterende. Titel/Rezepttitel/
+; Zwischenkopf bei 18 Punkt gedeckelt (Berkeley endet dort).
+; Kleine Fenster und Startansicht unveraendert wie 1.4.1,
+; Infobox unveraendert, nur Version 1.4.2.
 ; Rezeptbuch mit 42 eingebauten Rezepten (Kuchen, Torten, Plaetzchen,
 ; Kekse, Pfefferkuchen, Muffins/Blechkuchen, Brot/Broetchen),
 ; Einkaufsliste mit Druckdatei und eigenen Rezepten, die in einer
@@ -50,6 +63,7 @@
 ;   modus-spezifische Aktionen stehen im Backbuch-Menue.
 ;   Version 1.3: Inhaltsschrift eine Stufe kleiner (Johannes:
 ;   "die Schrift ist etwas zu gross"), Infobox unveraendert.
+;   Version 1.4.1: KI-Zeile in der Infobox (sonst wie 1.4).
 ;   Version 1.4: Kategoriespalte aus der kalibrierten echten
 ;   Berkeley-Breite der laengsten Kategorie ("Muffins &
 ;   Blechkuchen") abgeleitet statt fester 30%-Spalte, und
@@ -622,7 +636,7 @@ set_origin_y:
  ret
 
 ; ---------------------------------------------------------- Info-Dialog
-; Inhalt der Info-View (420x252, GenSummons aus postbuild.pl)
+; Inhalt der Info-View (420x270, GenSummons aus postbuild.pl)
 ; zeichnen wie PDF-Betrachter/Kochbuch: Titel, Version,
 ; JME-Logo, Beschreibung, Copyright, zentrierte Berkeley-Zeilen. Die
 ; Zeichenroutinen addieren ST_ORGX/ST_ORGY, darum werden die
@@ -660,7 +674,7 @@ paint_info:
 .w_ok:
  cmp dx,100
  jae .h_ok
- mov dx,252
+ mov dx,270
 .h_ok:
  mov [bp-10],cx
  mov [bp-12],dx
@@ -726,6 +740,17 @@ paint_info:
  mov si,str_info_author
  mov ax,230
  call .line
+ ; KI-Zeile unter dem Autor, 10 pt wie die Beschreibung: in 12 pt
+ ; waere sie breiter als die 420-px-Box. Die Breiten-Schaetztabelle
+ ; (width_caps/width_lower) unterschaetzt sie, darum fester Anfang:
+ ; gemessene wirkliche Breite 342 px, ST_TX = (420-342)/2 = 39
+ ; (Muster Kochbuch 1.4.1). Info-View dafuer 420x270 statt 420x252
+ ; (tools/postbuild.pl), Abstand zum unteren Rand bleibt gleich.
+ mov byte [ST_FSIZE],10
+ mov si,str_info_ki
+ mov word [ST_TX],39
+ mov word [ST_TY],250
+ call text_str
  ; Haupt-View-Werte wiederherstellen
  mov ax,[bp-2]
  mov [ST_ORGX],ax
@@ -2411,7 +2436,8 @@ selected_id:
 ;   die Auswahl gilt, Top wird so gewaehlt, dass sie sichtbar
 ;   ist, FRAC=0 und die View per set_origin_y dorthin gesetzt.
 ; Nach dem Zeichnen wird die Dokumentgroesse gemeldet
-; (doc_h = H + max(0, Zeilen gesamt - sichtbar)*LH), aber nur
+; (seit 1.4.2 feste Grenzen 10000x10000 wie Kochbuch 1.4.3,
+; keine Rueckkopplung mit der sichtbaren Groesse), aber nur
 ; bei Aenderung; beim Moduswechsel erst Hoehe 1 (Origin zurueck
 ; auf den Anfang, Muster aus dem PDF-Betrachter), dann die
 ; echte Groesse. Weil diese Meldungen eingereiht sind und der
@@ -2490,6 +2516,17 @@ draw_all:
  cmp word [ST_W],900
  jb .fs_done
  mov byte [ST_BODYFS],14
+ ; 1.4.2 bildschirmfuellend: Berkeley gibt es als Bitmap
+ ; in 9/10/12/14/18 Punkt; erst ab grosser Flaeche
+ ; (920x540, z. B. maximiert auf 1024er-Flaeche;
+ ; Startfenster 60% bleibt darunter) die 18er-Stufe,
+ ; damit Start- und kleine Fenster wie bisher aussehen
+ ; (Muster Kochbuch 1.4.2/1.4.3).
+ cmp word [ST_W],920
+ jb .fs_done
+ cmp word [ST_H],540
+ jb .fs_done
+ mov byte [ST_BODYFS],18
 .fs_done:
  cmp word [ST_H],300
  jae .fs_ok
@@ -2644,40 +2681,18 @@ draw_all:
  mov dx,[ST_H]
  sub dx,4
  call draw_frame
- ; Dokumentgroesse an die View melden (nur bei Aenderung)
- call doc_totals                 ; AX = gesamt, CX = sichtbar
- sub ax,cx
- jnc .extra_ok
- xor ax,ax
-.extra_ok:
- mul word [ST_LH]
- add ax,[ST_H]                   ; doc_h
- cmp ax,460
- jae .doch_min
- mov ax,460                      ; nie unter Starthoehe: die View
-.doch_min:                       ; passt ihre Hoehe sonst an und
- cmp ax,10000                    ; schrumpft bei jedem Zeichnen
- jbe .doch_ok
- mov ax,10000                    ; View-Maximum
-.doch_ok:
- push ax                         ; doc_h merken
- ; Dokumentbreite nie schrumpfen lassen: Die View passt ihre
- ; Breite an die Dokumentbreite an, ST_W (sichtbare Breite ohne
- ; Rollbalken) ist aber kleiner - mit CX=ST_W schrumpfte die
- ; View bei jedem Zeichnen weiter (in Basebox gesehen). Darum
- ; mindestens die Startbreite 640 und nur wachsen.
- mov ax,[ST_W]
- cmp ax,640
- jae .docw_min
- mov ax,640
-.docw_min:
- mov [bp-8],ax
- mov bx,BS_DOCW
- call state_read
- cmp ax,[bp-8]
- jbe .docw_ok
- mov [bp-8],ax                   ; einmal gross bleibt gross
-.docw_ok:
+ ; Dokumentgroesse an die View melden (nur bei Aenderung).
+ ; 1.4.2 wie Kochbuch 1.4.3: feste grosse Dokumentgrenzen
+ ; 10000x10000 statt Rueckkopplung mit der sichtbaren
+ ; Groesse (doc_h aus ST_H, doc_w aus ST_W, nur wachsen).
+ ; Mit der Expand-View (postbuild.pl) koppelte die alte
+ ; Meldung die View-Geometrie an den Inhalt zurueck, statt
+ ; sie das Fenster fuellen zu lassen. Der echte Rollbalken
+ ; laeuft damit ueber 10000; top_store klemmt den Sync-Top
+ ; ans Inhaltsende, damit man nicht ins Leere scrollt.
+ mov ax,10000
+ push ax                         ; doc_h merken (feste Grenze)
+ mov word [bp-8],10000           ; doc_w feste Grenze
  cmp word [bp-2],0
  je .doc_check
  ; Moduswechsel: erst Hoehe 1 (Origin an den Anfang), dann
@@ -2764,8 +2779,28 @@ draw_all:
  ret
 
 ; Modus-Top-Variable auf AX setzen (Rollbalken-Sync; die
-; Auswahl wird bewusst nicht nachgefuehrt).
+; Auswahl wird bewusst nicht nachgefuehrt). Seit 1.4.2 ans
+; Inhaltsende geklemmt (Gesamt minus sichtbar, doc_totals):
+; die Dokumentgrenze ist fest 10000, ohne Klemmung scrollte
+; der Balken weit hinter den Inhalt ins Leere (Kochbuch
+; clamp_top-Muster). Auswahl bleibt stehen.
 top_store:
+ push bx
+ push cx
+ push ax
+ call doc_totals                 ; AX = gesamt, CX = sichtbar
+ sub ax,cx
+ jnc .max_ok
+ xor ax,ax
+.max_ok:
+ mov bx,ax                       ; hoechster erlaubter Top
+ pop ax
+ cmp ax,bx
+ jbe .clamp_ok
+ mov ax,bx
+.clamp_ok:
+ pop cx
+ pop bx
  cmp byte [ST_MODE],MODE_RECIPE
  je .recipe
  cmp byte [ST_MODE],MODE_SHOP
@@ -2945,6 +2980,10 @@ draw_title:
  call fill_rect
  mov al,[ST_BODYFS]
  add al,5
+ cmp al,18
+ jbe .title_fs_ok
+ mov al,18              ; Berkeley endet bei 18 Punkt (1.4.2)
+.title_fs_ok:
  mov [ST_FSIZE],al
  mov byte [ST_TCOL],COL_RED
  mov word [ST_TX],10
@@ -3019,6 +3058,10 @@ draw_title:
 draw_error:
  mov al,[ST_BODYFS]
  add al,5
+ cmp al,18
+ jbe .err_fs_ok
+ mov al,18              ; Berkeley endet bei 18 Punkt (1.4.2)
+.err_fs_ok:
  mov [ST_FSIZE],al
  mov byte [ST_TCOL],COL_RED
  mov word [ST_TX],10
@@ -3027,6 +3070,10 @@ draw_error:
  call text_str
  mov al,[ST_BODYFS]
  add al,2
+ cmp al,18
+ jbe .err2_fs_ok
+ mov al,18              ; Berkeley endet bei 18 Punkt (1.4.2)
+.err2_fs_ok:
  mov [ST_FSIZE],al
  mov byte [ST_TCOL],COL_BLACK
  mov word [ST_TX],10
@@ -3366,6 +3413,10 @@ emit_line:
  mov byte [ST_TCOL],COL_RED
  mov al,[ST_BODYFS]
  inc al
+ cmp al,18
+ jbe .head_fs_ok
+ mov al,18              ; Berkeley endet bei 18 Punkt (1.4.2)
+.head_fs_ok:
  mov [ST_FSIZE],al
  mov word [ST_WV_X],10
  jmp .style_done
@@ -3645,6 +3696,10 @@ draw_recipe:
  mov [bp-20],cx
  mov al,[ST_BODYFS]
  add al,4
+ cmp al,18
+ jbe .rtitle_fs_ok
+ mov al,18              ; Berkeley endet bei 18 Punkt (1.4.2)
+.rtitle_fs_ok:
  mov [ST_FSIZE],al
 .title_fit:
  mov si,[bp-18]
@@ -4220,6 +4275,11 @@ draw_edit:
 .multi_bot:                      ; Anleitung bis ueber die
  sub ax,[bp-2]                   ; Statuszeile (Knoepfe bleiben frei)
  sub ax,18                       ; Beschriftung
+ cmp byte [ST_BODYFS],18
+ jb .multi_lab18
+ sub ax,4                        ; 1.4.2: Beschriftung 17 Punkt,
+                                 ; Vorschub 20 statt 16 (s. u.)
+.multi_lab18:
  cmp word [ST_H],400
  jae .multi_sub
  add ax,6
@@ -4228,6 +4288,10 @@ draw_edit:
  jne .last_h
  shr ax,1
  sub ax,9
+ cmp byte [ST_BODYFS],18
+ jb .multi_half18
+ sub ax,2                        ; halber Beschriftungsvorschub
+.multi_half18:
  cmp word [ST_H],400
  jae .last_h
  add ax,3
@@ -4301,6 +4365,11 @@ draw_edit:
  pop es
  mov ax,[ST_W]
  sub ax,110
+ cmp byte [ST_BODYFS],18
+ jb .counter_x_ok
+ sub ax,40               ; 1.4.2: Zaehler in 17 Punkt ist
+                         ; ca. 131 breit, sonst ragt er rechts raus
+.counter_x_ok:
  mov [ST_TX],ax
  mov si,SCR_LINE
  call text_bufz
@@ -4310,6 +4379,10 @@ draw_edit:
  call text_str
 .label_done:
  add word [bp-2],16
+ cmp byte [ST_BODYFS],18
+ jb .label_adv18
+ add word [bp-2],4       ; 1.4.2: Beschriftung 17 Punkt
+.label_adv18:
  cmp word [ST_H],400
  jae .label_adv
  sub word [bp-2],4

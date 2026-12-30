@@ -1,7 +1,7 @@
-# Testanleitung Backbuch 1.4
+# Testanleitung Backbuch 1.4.2
 
 Bitte auf deinem System mit GeoWorks 1.2.8 deutsch prüfen.
-Datei: `backbuch.geo` (62.536 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
+Datei: `backbuch.geo` (62.680 Byte, Token `G1BB`) nach `GEOWORKS\WORLD`
 kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 
 ## Grundlegendes
@@ -19,10 +19,14 @@ kopieren, im GeoManager per Icon (Buch mit Torte) starten.
 5. Suche: „Kaese“ tippen (muss Käsekuchen und Käse-Sahne-Torte finden),
    danach mit ä/ö/ü/ß direkt tippen, Esc leert die Suche.
    Keine doppelten Zeichen beim Tippen?
-6. Fenster klein ziehen und maximieren: Bleibt alles lesbar und
-   bedienbar (Liste, Rezept, Einkauf, Editor)? In Basebox ließ sich
-   das Fenster vergrößern; echtes Maximieren und sehr kleines Fenster
-   bitte auf deinem System bestätigen.
+6. **Stopp-Punkt zuerst:** Fenster maximieren. Füllt die Ansicht
+   Breite und Höhe randfüllend (kein leerer Rand, Knöpfe unten),
+   wird die Schrift ab großer Fläche größer (Berkeley 18 Punkt),
+   Kategorie-/Rezept-/Editor-Spalten am rechten Ende, nichts
+   abgeschnitten oder überlagert? Kategorie und Rezept maximiert
+   öffnen, „Neu“ (Editor) maximiert ansehen. Danach wiederherstellen
+   und klein ziehen: alles lesbar und bedienbar? Bei einem Fehler
+   hier stoppen und Screenshot schicken, Rest erst danach.
 
 ## Einkaufsliste und Drucken
 

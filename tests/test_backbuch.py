@@ -313,25 +313,34 @@ def test_source():
     # Version 1.4: Kategoriespalte kalibriert (s. test_layout),
     # Schrift wie 1.3, Infobox mit Logo/ESC unveraendert,
     # Info im Datei-Menue, echte Knopfleiste + Backbuch-Menue
-    check('Backbuch 1.4 fuer GeoWorks' in src, 'Version 1.4 im Quellkopf')
+    check('Backbuch 1.4.2' in src, 'Version 1.4.2 im Quellkopf')
     check('%include "logo.inc"' in src and 'logo_bmp' in src
           and 'KCALL 326' in src, 'JME-Logo in der Infobox')
     logo = open(os.path.join(ROOT, 'logo.inc'), encoding='utf-8').read()
     check('dw 72,72' in logo, 'Logo 72x72')
     strings = open(os.path.join(ROOT, 'strings.inc'),
                    encoding='utf-8').read()
-    check('Version 1.4 f' in strings and 'M' in strings
+    check('Version 1.4.2 f' in strings and 'Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)' in strings and 'M' in strings
           and 'str_info_author' in strings, 'Info-Texte 1.4')
     check('act_bar' in src and 'bb_menu_table' in src,
           'Knopfleiste/Backbuch-Menue im Prozess')
     check('sync_buttons' not in src, 'kein wirkungsloser Moniker-Wechsel')
-    # Schriftgroessen unveraendert (1.3-Skala): Inhalt 10/11/12/14
+    # Schriftgroessen: 1.3-Skala 10/11/12/14, seit 1.4.2 ab
+    # 920x540 Ansicht Berkeley 18 (wie Kochbuch 1.4.2/1.4.3)
     for frag in ('mov byte [ST_BODYFS],10', 'cmp word [ST_W],360',
                  'mov byte [ST_BODYFS],11', 'cmp word [ST_W],520',
                  'mov byte [ST_BODYFS],12', 'cmp word [ST_W],900',
-                 'mov byte [ST_BODYFS],14'):
-        check(frag in src, 'Schriftskala unveraendert: ' + frag)
+                 'mov byte [ST_BODYFS],14', 'cmp word [ST_W],920',
+                 'cmp word [ST_H],540', 'mov byte [ST_BODYFS],18'):
+        check(frag in src, 'Schriftskala 1.4.2: ' + frag)
     check('mov byte [ST_BODYFS],15' not in src, 'keine 15pt mehr')
+    # Titel/Rezepttitel/Zwischenkopf bei 18 gedeckelt
+    check(src.count('Berkeley endet bei 18 Punkt (1.4.2)') >= 4,
+          'Titeldeckel 18 Punkt')
+    # Feste Dokumentgrenzen statt Rueckkopplung, Top-Klemmung
+    for frag in ('feste grosse Dokumentgrenzen',
+                 'mov word [bp-8],10000', 'call doc_totals'):
+        check(frag in src, 'Dokumentgrenzen 1.4.2: ' + frag)
     # Infobox unveraendert (Johannes: "das info-Menue ist super"):
     # Titel 18, Version/Copyright 12, Beschreibung 10
     for frag in ('mov byte [ST_FSIZE],18', 'mov byte [ST_FSIZE],10'):
@@ -349,9 +358,15 @@ def test_source():
           'Info im Datei-Menue (postbuild)')
     check('Echte Knopfleiste' in post and 'Backbuch-Menue' in post,
           'Knopfleiste/Backbuch-Menue (postbuild)')
+    # Expand-Muster Kochbuch 1.4.3: bevorzugte Groesse 0x8000,
+    # Feld 0x2A=7, Knopfleiste Expand-Breite 0x4014
+    for frag in ('0x32 => 0x8000', '0x34 => 0x8000', '0x2a => 7',
+                 '0x42 => 0x22', 'pack(\'v4\', 0x402b, 4, 0x4014, 4)'):
+        check(frag in post, 'Expand 1.4.2: ' + frag)
+    check('0x32 => 640' not in post, 'keine feste View-Breite mehr')
     for fn in ('README.md', 'LIESMICH.txt', 'TESTANLEITUNG.md'):
         txt = open(os.path.join(ROOT, fn), encoding='utf-8').read()
-        check('1.4' in txt and '62.536' in txt, 'Version/Groesse in ' + fn)
+        check('1.4.2' in txt and '62.680' in txt, 'Version/Groesse in ' + fn)
 
 
 # ---------------------------------------------------------- Layout 1.4
@@ -406,7 +421,8 @@ def test_layout():
     # Mindest-CATW je BODYFS: kalibrierte Breite + 18, damit der
     # Text (x=14) 16 Einheiten vor der Trennlinie (CATW+12) endet
     # und im Auswahlbalken (x=8, Breite CATW) 12 Luft bleiben.
-    for fs, want_catw in ((10, 171), (11, 186), (12, 201), (14, 233)):
+    for fs, want_catw in ((10, 171), (11, 186), (12, 201), (14, 233),
+                          (18, 294)):
         width = calib(est(fs, longest))
         catw = width + 18
         check(catw == want_catw,
@@ -425,7 +441,7 @@ def test_layout():
                        calib(est(fs, longest)) + 18), w - 90)
     for fs, w in ((10, 320), (10, 488), (11, 360), (11, 519),
                   (12, 520), (12, 640), (12, 899), (14, 900),
-                  (14, 1600)):
+                  (14, 1600), (18, 920), (18, 1280), (18, 1920)):
         catw = catw_for(fs, w)
         check(calib(est(fs, longest)) <= catw - 6,
               'lange Kategorie passt fs=%d W=%d CATW=%d' % (fs, w, catw))
@@ -496,20 +512,25 @@ def test_layout():
           and 'call text_bufz' in edit,
           'Editor-Zaehler als eine Zeile in SCR_LINE')
     # Maximaler Zaehler passt ab x=W-110 ins Fenster
-    # (Beschriftung BODYFS-1, mindestens 9 Punkt).
+    # (Beschriftung BODYFS-1, mindestens 9 Punkt); bei
+    # BODYFS 18 (Beschriftung 17) ab x=W-150 (1.4.2).
     for fs in (9, 10, 11, 13):
         check(calib(est(fs, '(2079/2079)')) <= 110,
               'Zaehler (2079/2079) passt fs=%d' % fs)
+    check(calib(est(17, '(2079/2079)')) <= 150,
+          'Zaehler (2079/2079) passt fs=17 in 150')
+    check(calib(est(17, '(2079/2079)')) > 110,
+          'Zaehler fs=17 braucht mehr als 110')
     # Kalibrierter Vorschub ist fuer alle mehrteiligen
     # Vorsatze echt groesser als die alte Schaetzung.
-    for fs in (10, 11, 12, 14):
+    for fs in (10, 11, 12, 14, 18):
         for label in ('Suche: ', 'Neu: ', '[x] ', '< ', ' >',
                       '(eigen)', 'Fuer:  '):
             check(calib(est(fs, label)) > est(fs, label),
                   'Vorschub kalibriert %r fs=%d' % (label, fs))
     bericht = open(os.path.join(ROOT, 'TESTBERICHT.md'),
                    encoding='utf-8').read()
-    check('Version 1.4' in bericht and '62.536' in bericht,
+    check('Version 1.4.2' in bericht and '62.680' in bericht,
           'Testbericht 1.4/Groesse')
 
 

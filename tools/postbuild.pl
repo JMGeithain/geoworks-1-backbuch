@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Nachbearbeitung fuer Backbuch 1.4 (GeoWorks 1, Ensemble-1.2-Profil des
+# Nachbearbeitung fuer Backbuch 1.4.2 (GeoWorks 1, Ensemble-1.2-Profil des
 # pcgeos-1-sdk-v2). Das SDK baut nur ein minimales Fenster (Primary, Titel,
 # View). Dieses Skript ersetzt danach die Ressource 3 (den Interface-Block)
 # durch einen erweiterten, echten Objektbaum der Oberflaeche:
@@ -140,25 +140,30 @@ set16(\$primary, 0x1e, 0x80);
 $chunks{0x24} = [$primary, 3];
 $chunks{0x26} = [text_moniker($g->{long_name}), 2];
 
-# Haupt-View (GenView, Ordinal 75), 640x460: Geschwister ist die
+# Haupt-View (GenView, Ordinal 75): Geschwister ist die
 # Knopfleiste (danach Datei-Menue), Hinweise in 0x2A. Die Felder entsprechen der SDK-View,
 # aber mit den Rollbalken-Attributen des PDF-Betrachters (0x2E=0xF830,
 # 0x30=0x8080), Hoechstgroesse 10000x10000 (waechst mit dem Fenster),
 # Schrittweiten 10 (waagerecht) und 17 (senkrecht, eine Textzeile),
 # Raender 20/15 und Ausgabe an den Prozess (0x44=0x1000), der den
 # Inhalt zeichnet und die Dokumentgroesse setzt.
+# 1.4.2 bildschirmfuellend wie Kochbuch 1.4.3 (Uki-Muster):
+# bevorzugte Groesse 0x8000/0x8000 statt fest 640x460 (Expand),
+# Feld 0x2A=7 statt 15 und Feld 0x42=0x22 wie dort. Mit fester
+# bevorzugter Groesse blieb die Ansicht maximiert in Startgroesse
+# stehen (Johannes am Kochbuch), der Rest des Fensters blieb leer.
 {
     my $v = base(75, sibling => [0x94, SAME_BLOCK], hints => 0x2a);
     $v .= "\0" x (71 - length($v));
-    my %f = (0x20 => 1, 0x24 => 1, 0x2a => 15, 0x2e => 0xf830, 0x30 => 0x8080,
-             0x32 => 640, 0x34 => 460, 0x36 => 10000, 0x38 => 10000,
+    my %f = (0x20 => 1, 0x24 => 1, 0x2a => 7, 0x2e => 0xf830, 0x30 => 0x8080,
+             0x32 => 0x8000, 0x34 => 0x8000, 0x36 => 10000, 0x38 => 10000, 0x42 => 0x22,
              0x3a => 10, 0x3c => 17, 0x3e => 20, 0x40 => 15, 0x44 => 0x1000);
     set16(\$v, $_, $f{$_}) for keys %f;
     substr($v, 0x46, 1) = pack('C', 1);
     $chunks{0x28} = [$v, 7];
 }
 # Expand-Hinweise der View (0x4015/0x4014 wie PDF-Betrachter): Die View
-# fuellt das Fenster auch maximiert aus, statt auf 640x460 stehenzubleiben.
+# fuellt das Fenster auch maximiert aus, statt in Startgroesse stehenzubleiben.
 $chunks{0x2a} = [pack('v4', 0x4015, 4, 0x4014, 4), 2];
 
 # Datei-Menue: Gruppe (GenInteraction, Ordinal 80, Attribut 2 = Menue),
@@ -277,7 +282,8 @@ $chunks{0x7a} = [moniker("Info \x9fber Backbuch", 0), 2];
 # Info-Dialog wie in der BeispielApp 2.4 (ueber Net): GenSummons
 # (Ordinal 84) in einer unsichtbaren Gruppe (Attribut 0x0C) unter der
 # Primary; die Gruppe ist letztes Kind der Primary (Geschwister
-# 0x25 = Primary|1). Innen eine GenView fester Groesse 420x252, deren
+# 0x25 = Primary|1). Innen eine GenView fester Groesse 420x270, deren
+# (270 statt 252: eine Zeile mehr fuer die KI-Zeile, 10 pt/342 px)
 # Ausgabe der Prozess zeichnet (Name, Version, Text), darunter die
 # Antwortleiste mit OK als Standard-Knopf (Hinweis 0x4003, Moniker-
 # Byte 0xFE = Abbruch-Knopf, damit Esc schliesst, Beschleuniger
@@ -295,7 +301,7 @@ $chunks{0x82} = [pack('v4', 0x401d, 4, 0x402a, 4), 2];
     my $v = base(75, sibling => [0x86, SAME_BLOCK]);
     $v .= "\0" x (71 - length($v));
     my %f = (0x20 => 1, 0x24 => 1, 0x2a => 15, 0x2e => 0x8000,
-             0x32 => 420, 0x34 => 252, 0x36 => 420, 0x38 => 252,
+             0x32 => 420, 0x34 => 270, 0x36 => 420, 0x38 => 270,
              0x3a => 10, 0x3c => 10, 0x3e => 20, 0x40 => 15, 0x44 => 0x1000);
     set16(\$v, $_, $f{$_}) for keys %f;
     substr($v, 0x46, 1) = pack('C', 1);
@@ -326,7 +332,10 @@ my @btn_labels = ("Zur\x9fck", "\x85ffnen", 'Zutaten', 'Einkauf',
 $chunks{0x94} = [base(80, sibling => [0x2c, SAME_BLOCK],
                       child => [0x9a, SAME_BLOCK], hints => 0x96)
                  . pack('C', 2), 3];
-$chunks{0x96} = [pack('vv', 0x402b, 4), 2];
+# 1.4.2: zusaetzlich 0x4014 Expand-Breite wie Kochbuch 1.4.3,
+# damit die Leiste maximiert die volle Fensterbreite fuellt
+# und die Knoepfe am unteren Rand stehen.
+$chunks{0x96} = [pack('v4', 0x402b, 4, 0x4014, 4), 2];
 for my $i (0..7) {
     my $th = 0x9a + 4*$i;
     my $sib = $i < 7 ? $th + 4 : 0x95;   # 0x95 = Leiste|1

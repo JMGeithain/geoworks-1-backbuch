@@ -16,7 +16,7 @@ str_menu_only_list: db 0x85,"ffnen geht nur in der Rezeptliste.",0
 str_menu_edit_where: db 0x80,"ndern geht in der Liste oder im Rezept.",0
 str_menu_delete_where: db "L",0x9a,"schen geht in der Liste oder im Rezept.",0
 str_menu_wrong: db "Das geht in dieser Ansicht nicht.",0
-str_info_version: db "Version 1.4 f",0x9f,"r GeoWorks Ensemble 1.*",0
+str_info_version: db "Version 1.4.2 f",0x9f,"r GeoWorks Ensemble 1.*",0
 str_info_line1: db "42 Rezepte: Kuchen, Torten, Pl",0x8a,"tzchen,",0
 str_info_line2: db "Kekse, Pfefferkuchen und mehr.",0
 str_info_line3: db "Einkaufsliste mit Druckdatei, eigene Rezepte",0
@@ -24,6 +24,8 @@ str_info_line4: db "wachsen in DOCUMENT\BACKBUCH\BACKBUCH.DAT.",0
 str_info_line5: db "Hilfe: Men",0x9f," Hilfe oder Taste F1.",0
 str_info_copy: db "2026 ",0xa9," by M",0x9a,"llerjaner",0
 str_info_author: db "Johannes M",0x9a,"ller, Syhra",0
+; KI-Zeile der Infobox, Wortlaut exakt wie von Johannes vorgegeben.
+str_info_ki: db "Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)",0
 str_own_mark: db "(eigen)",0
 str_box_empty: db "[ ] ",0
 str_box_checked: db "[x] ",0

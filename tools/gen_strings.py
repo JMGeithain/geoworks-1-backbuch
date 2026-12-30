@@ -27,7 +27,7 @@ STRINGS = {
     'str_menu_edit_where': 'Ändern geht in der Liste oder im Rezept.',
     'str_menu_delete_where': 'Löschen geht in der Liste oder im Rezept.',
     'str_menu_wrong': 'Das geht in dieser Ansicht nicht.',
-    'str_info_version': 'Version 1.4 für GeoWorks Ensemble 1.*',
+    'str_info_version': 'Version 1.4.2 für GeoWorks Ensemble 1.*',
     'str_info_line1': '42 Rezepte: Kuchen, Torten, Plätzchen,',
     'str_info_line2': 'Kekse, Pfefferkuchen und mehr.',
     'str_info_line3': 'Einkaufsliste mit Druckdatei, eigene Rezepte',
@@ -35,6 +35,8 @@ STRINGS = {
     'str_info_line5': 'Hilfe: Menü Hilfe oder Taste F1.',
     'str_info_copy': '2026 © by Möllerjaner',
     'str_info_author': 'Johannes Möller, Syhra',
+    # KI-Zeile, Wortlaut exakt von Johannes (10 pt, 342 px, Anfang 39)
+    'str_info_ki': 'Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)',
     'str_own_mark': '(eigen)',
     'str_box_empty': '[ ] ',
     'str_box_checked': '[x] ',

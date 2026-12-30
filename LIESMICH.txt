@@ -1,9 +1,9 @@
-BACKBUCH 1.4 FUER GEOWORKS 1
+BACKBUCH 1.4.2 FUER GEOWORKS 1
 ============================
 
 INSTALLATION
 ------------
-1. Die Datei backbuch.geo (62.536 Byte) in den Ordner GEOWORKS\WORLD
+1. Die Datei backbuch.geo (62.680 Byte) in den Ordner GEOWORKS\WORLD
    kopieren. Unter DOS heisst sie BACKBUCH.GEO.
 2. Im GeoManager den Ordner WORLD oeffnen und das Backbuch-Icon
    (aufgeschlagenes Buch mit Torte) doppelt anklicken.
@@ -67,3 +67,11 @@ Keine separate Hilfedatei kopieren.
 BACKBUCH.GEO nach GEOWORKS\WORLD ersetzen, vorhandene Daten in
 DOCUMENT\BACKBUCH bleiben. F1 steht im Hilfe-Menue, loeste in
 Basebox nichts aus - bitte auf dem eigenen System pruefen.
+
+Neu in 1.4.1: Infobox nennt die KI-Hilfe: Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)
+
+Neu in 1.4.2: Bildschirmfuellend/randfuellend wie Kochbuch
+1.4.3: Ansicht und Inhalt fuellen maximiert das Fenster,
+Knoepfe unten. Ab 920x540 Ansicht groessere Berkeley-Schrift
+(18 statt 14 Punkt), Spalten am rechten Fensterende. Start-
+und kleine Fenster wie 1.4.1, Infobox nur Version 1.4.2.

@@ -413,3 +413,43 @@ kein mehrteiliges Überlappen; von Johannes gelobt).
   bleiben Johannes' Retest. Nichts hochgeladen;
   GitHub-Update gegenüber 1.3 Head `d53b6f7` ist vorbereitet
   (Manifest).
+
+## Version 1.4.1 (28.12.2026)
+
+- Infobox: „Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)“ (10 pt, fester Anfang 39, Box 420×270 statt 420×252), sonst wie 1.4.
+- `fertig/backbuch.geo` 62.632 Byte. Basebox GeoWorks 1.2.8, 640×480: Info-Screenshot, ESC, erneut, OK (siehe Batch-G1-Bericht).
+
+## Version 1.4.2 (30.12.2026)
+
+- Bildschirmfüllend/randfüllend wie Kochbuch 1.4.3: Haupt-View
+  Expand-Bevorzugung 0x8000 (Uki-Muster, Feld 0x2A=7, Feld
+  0x42=0x22) statt fest 640×460, feste Dokumentgrenzen
+  10000×10000 statt Rückkopplung, Knopfleiste Expand-Breite
+  0x4014. Sync-Top ans Inhaltsende geklemmt (doc_totals), damit
+  der Balken nicht ins Leere scrollt.
+- Ab 920×540 Ansicht Berkeley 18 statt 14 Punkt; Titel,
+  Rezepttitel, Zwischenkopf und Fehlertext bei 18 gedeckelt,
+  Editor-Zähler und Beschriftungsvorschub bei 18 angepasst.
+  Kategoriespalte über kalibriertes Mindestmass, übrige Spalten
+  rechnen aus ST_W ans rechte Fensterende.
+- `fertig/backbuch.geo` 62.680 Byte, SHA256 `5619d450c5e3d576c3e1f2d084691099ff52481c0ebeb030f6a934687cd7021a`,
+  hashgleich mit der in Basebox getesteten `WORLD/BACKBUCH.GEO`.
+  Remote-Basis vor dem Bau geprüft: GitHub
+  JMGeithain/geoworks-1-backbuch Head `6b9a9e4` (1.4), lokal
+  1.4.1 liegt davor, keine Divergenz. Nichts hochgeladen.
+- Basebox GeoWorks 1.2.8 deutsch, SVGA 800×600, eigene Kopie,
+  selbst angesehen: Start (unverändert), Alt+F10 maximiert
+  Ansicht füllt Breite und Höhe, Suche unten, Knöpfe am unteren
+  Rand, Kategorie (Plätzchen) und Rezept maximiert, Einkauf,
+  Editor „Neu“ maximiert (Felder/Zähler rechts), Zurück,
+  Datei-Menü, Info „Version 1.4.2“ mit exakter KI-Zeile und
+  Logo, ESC schließt nur Info, erneut öffnen, OK schließt,
+  keine Schraffur, Wiederherstellen per Knopf. Vorschau
+  `vorschau/11-maximiert-142.png`, `vorschau/10-info.png`.
+- Ehrliche Grenze: 800×600 bleibt unter 920×540, Berkeley
+  18 Punkt greift erst auf Johannes' großer Fläche. Geprüft
+  wurde sie mit einer Probevariante (gleicher Code, Schwellen
+  nur für den Test gesenkt, nicht ausgeliefert): Liste, Rezept
+  und Editor in 18 Punkt ohne Überlauf oder Überlagerung,
+  `vorschau/12-grossbild-18pt-probe.png`. Retest maximiert auf
+  Johannes' System entscheidet.

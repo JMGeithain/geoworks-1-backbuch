@@ -1,4 +1,4 @@
-# Backbuch 1.4 für GeoWorks 1
+# Backbuch 1.4.2 für GeoWorks 1
 
 Ein deutsches Backbuch für GeoWorks 1.2.8: 42 eingebaute Rezepte,
 Einkaufsliste mit Druckdatei und eigene Rezepte in einer mitwachsenden
@@ -6,8 +6,8 @@ Datendatei. Alle Texte in der Systemschrift Berkeley (Font-ID 0202h).
 
 ## Auslieferungsdatei
 
-- `fertig/backbuch.geo` — **62.536 Byte**, Token `G1BB`, Langname „Backbuch“
-- SHA256: `1e30281f8d5db8b578f2ce784107d51161eec3879351fe0b2d2a81b723a8a56a`
+- `fertig/backbuch.geo` — **62.680 Byte**, Token `G1BB`, Langname „Backbuch“
+- SHA256: `5619d450c5e3d576c3e1f2d084691099ff52481c0ebeb030f6a934687cd7021a`
 
 ## Installation
 
@@ -102,7 +102,7 @@ bis zum Abkühlen und Fertigstellen.
   in GeoWorks 1 nicht belegt je Modus wechseln lassen
   (Kochbuch-1.2-Muster). Hilfe: Hilfe zum Backbuch.
 - **Info:** Infobox wie bei Johannes' anderen GeoWorks-1-Programmen
-  (PDF-Betrachter-Muster): Titel, „Version 1.4 für GeoWorks
+  (PDF-Betrachter-Muster): Titel, „Version 1.4.2 für GeoWorks
   Ensemble 1.*“, JME-Logo, Beschreibung, „2026 © by Möllerjaner /
   Johannes Möller, Syhra“, mit Esc oder OK-Knopf zu schließen.
 - **Rollbalken:** Echte GenView-Bildlaufleisten rechts und unten in
@@ -200,3 +200,23 @@ steht aus.
 ![Rezept mit Rollbalken](vorschau/02-rezept.png)
 ![Maximiert](vorschau/06-groesseres-fenster.png)
 ![Info](vorschau/10-info.png)
+![Maximiert 1.4.2](vorschau/11-maximiert-142.png)
+![Großbild 18 Punkt, Probe](vorschau/12-grossbild-18pt-probe.png)
+
+Neu in 1.4.1: Infobox nennt die KI-Hilfe: „Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)“ (10 pt, Box 420×270, sonst wie 1.4).
+
+Neu in 1.4.2: Bildschirmfüllend/randfüllend wie Kochbuch 1.4.3.
+Die Haupt-View hat die Expand-Bevorzugung 0x8000 (Uki-Muster,
+Feld 0x2A=7) statt fester 640×460, feste große Dokumentgrenzen
+10000×10000 statt Rückkopplung mit der sichtbaren Größe und die
+Knopfleiste Expand-Breite. Maximiert füllen Ansicht und Inhalt
+jetzt das Fenster, Knöpfe unten. Ab 920×540 Ansicht Berkeley
+18 statt 14 Punkt (größte Bitmap-Stufe); Kategoriespalte,
+Rezept-, Editor- und Zähler-Spalten wandern mit der Fensterbreite
+ans rechte Ende. Start- und kleine Fenster wie 1.4.1, Infobox
+unverändert, nur „Version 1.4.2“. Ehrliche Grenze: In Basebox
+(800×600) bleibt die Ansicht unter 920×540, die 18-Punkt-Stufe
+wurde dort mit einer Probevariante (Schwelle nur für den Test
+gesenkt, nicht ausgeliefert) geprüft; Johannes' große Fläche
+entscheidet die echte Großbild-Ansicht. Johannes bestätigte 1.4.2
+auf seinem System („Alles bestens“), danach hochgeladen.
